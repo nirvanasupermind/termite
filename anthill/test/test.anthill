@@ -1,8 +1,7 @@
-#include "anthill/stl/stdio.anthill"
-#include "anthill/stl/math.anthill"
+#include "anthill/stl/assert.anthill"
 
 int main() {
-    putf(2.0);
+    assert(2.0+2.0==4.0);
     putc('\n');
     return 0;
 }

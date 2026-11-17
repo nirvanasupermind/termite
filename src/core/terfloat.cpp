@@ -76,35 +76,15 @@ const TerFloat TerFloat::HALF_PI = TerFloat::from_double(1.57079632679489661923)
 const TerFloat TerFloat::QUARTER_PI = TerFloat::from_double(0.7853981633974483);
 const TerFloat TerFloat::SQRT2_MINUS_1 = TerFloat::from_double(0.4142135623730950);
 
-static int dbg1 = []() {
-    std::cerr << "AFTER NORMAL CONSTANTS\n";
-    return 0;
-}();
-
 const TerFloat TerFloat::NEGATIVE_INFINITY =
     TerFloat(TerFloat::NEG_MIN_FLOAT_SIG, Word::from_int32(21523360));
-
-static int dbg2 = []() {
-    std::cerr << "AFTER NEG INF\n";
-    return 0;
-}();
 
 const TerFloat TerFloat::POSITIVE_INFINITY =
     TerFloat(TerFloat::MIN_FLOAT_SIG, Word::from_int32(21523360));
 
-static int dbg3 = []() {
-    std::cerr << "AFTER POS INF\n";
-    return 0; 
-}();
-
 const TerFloat TerFloat::NAN_ =
     TerFloat(TerFloat::MAX_FLOAT_SIG - Word::ONE,
              Word::from_int32(21523360));
-
-static int dbg4 = []() {
-    std::cerr << "AFTER NAN -- ABOUT TO INIT REC TABLE\n";
-    return 0;
-}();
 
 //     const TerFloat TerFloat::ZERO = TerFloat::from_double(0.0);
 //     const TerFloat TerFloat::HALF = TerFloat::from_double(0.5);

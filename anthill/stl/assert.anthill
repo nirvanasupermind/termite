@@ -1,0 +1,7 @@
+#include "anthill/stl/stdio.anthill"
+void assert(int cond) {
+    if(!cond) {
+        puts("ASSERTION FAILED");
+        __asm__("mov $0n01,%dx\nmov $0nDD,%ax\nint $0\n");
+    }
+}
