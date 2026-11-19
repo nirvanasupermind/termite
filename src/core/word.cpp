@@ -352,7 +352,8 @@ std::pair<Word, Word> Word::mul32(const Word& other) const {
         }
 
         if(other < Word::ZERO) {
-            return divmod(-other);
+            std::pair<Word, Word> this_dm_neg_other = divmod(-other);
+            return std::make_pair(-this_dm_neg_other.first,this_dm_neg_other.second);
         }
 
         if(*this < Word::ZERO) {
