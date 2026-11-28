@@ -9,21 +9,11 @@
 #include "word.h"
 
 namespace termite {
-    // class TerFloat {
-    //     // protected:
-    // public:
-    //     Word significand;
-    //     Word exponent;
-    //     TerFloat();
-    //     TerFloat(Word significand, Word exponent); // Not const& because I copy and modify them
-    //     void normalize();
-    // };
     class TerFloat {
-        // protected:
     public:
         Word significand;
+        // The exponent is actually only 8 trits, but stored as a word internally due to overflow
         Word exponent;
-        // public:
         static const TerFloat ZERO;
         static const TerFloat HALF;
         static const TerFloat ONE;
@@ -42,11 +32,13 @@ namespace termite {
         static const Word NEG_MIN_FLOAT_SIG;
         static const Word MAX_FLOAT_SIG;
         static const Word NEG_MAX_FLOAT_SIG;
-        // static const Word SQRT_LOOKUP_TABLE[162];
+        static constexpr int32_t SPECIAL_EXP = 3280;
+        static constexpr int32_t MAX_FINITE_EXP = 3279;
+        static constexpr int32_t MIN_FINITE_EXP = -3280;
 
 
         TerFloat();
-        TerFloat(Word significand, Word exponent); // Not const& because I copy and modify them
+        TerFloat(Word significand, Word exponent, bool should_normalize = true); // Not const& because I copy and modify them
         static TerFloat from_double(double n);
         void normalize();
         TerFloat operator-() const;
