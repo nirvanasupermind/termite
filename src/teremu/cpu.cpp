@@ -98,7 +98,7 @@ namespace termite {
         }
     }
 
-        void CPU::set_sign_flag_float(Word& cycles, Mem& memory, const TerFloat& result) {
+    void CPU::set_sign_flag_float(Word& cycles, Mem& memory, const TerFloat& result) {
         if (result < TerFloat::ZERO) {
             flags.set_bct_trit(1, 0);
         }
@@ -109,7 +109,6 @@ namespace termite {
             flags.set_bct_trit(1, 2);
         }
     }
-
 
     void CPU::print_state() {
         std::cout << "*** ip = " << regs[REG_IP].to_int32() << '\n';
@@ -157,6 +156,66 @@ namespace termite {
                     memory.set_word(addr, get_addr_mode(cycles, memory, src_mode, src_reg, imm2));
                 }
                 // std::cout << "dbg143 " << regs[REG_SP].to_int32() << '\n';
+                break;
+            }
+            case INS_LDT: {
+                Word src_mode = ins.get_trit_range(10, 11);
+                Word src_reg = ins.get_trit_range(8, 9);
+
+                Tryte loaded_tryte;
+
+                if (src_mode.to_int32() == -4) {
+                    loaded_tryte = imm.get_lo_tryte();
+                }
+                else if (src_mode.to_int32() == -3) {
+                    loaded_tryte = regs[src_reg.to_int32() + 4].get_lo_tryte();
+                }
+                else if (src_mode.to_int32() == -2) {
+                    loaded_tryte = memory.get_tryte(imm);
+                }
+                else {
+                    Word addr = regs[src_reg.to_int32() + 4] + imm;
+                    loaded_tryte = memory.get_tryte(addr);
+                }
+
+                regs[REG_AX] = Word(loaded_tryte, Tryte::from_int16(0));
+                // std::cout << "DBG875 " << loaded_tryte.to_int16() << '\n';
+                // std::cout << "DBG876 " << regs[REG_AX].to_int32() << '\n';
+                break;
+            }
+            case INS_STT: {
+                Word ax_word = regs[REG_AX];
+                Tryte ax_lo_tryte = ax_word.get_lo_tryte();
+                Word dest_mode = ins.get_trit_range(10, 11);
+                Word dest_reg = ins.get_trit_range(8, 9);
+
+
+
+                if (dest_mode.to_int32() == -3) {
+                    regs[dest_reg.to_int32() + 4] = Word(ax_lo_tryte, Tryte::from_int16(0));
+                }
+                else if (dest_mode.to_int32() == -2) {
+                    memory.set_tryte(imm, ax_lo_tryte);
+                }
+                else {
+                    Word addr = regs[dest_reg.to_int32() + 4] + imm;
+                    memory.set_tryte(addr, ax_lo_tryte);
+                }
+                break;
+            }
+            case INS_XCHG: {
+                Word dest_mode = ins.get_trit_range(10, 11);
+                Word dest_reg = ins.get_trit_range(8, 9);
+
+                Word src_mode = ins.get_trit_range(6, 7);
+                Word src_reg = ins.get_trit_range(4, 5);
+
+                if (dest_mode.to_int32() == -3 && src_mode.to_int32() == -3) {
+                    Word temp = regs[dest_reg.to_int32() + 4];
+                    regs[dest_reg.to_int32() + 4] = regs[src_reg.to_int32() + 4];
+                    regs[src_reg.to_int32() + 4] = temp;
+                }
+
                 break;
             }
             case INS_PUSH: {
@@ -474,34 +533,49 @@ namespace termite {
                 set_sign_flag(cycles, memory, result);
                 break;
             }
-            case INS_CMP: {
+            case INS_CMP:
+            case INS_CST: {
                 Word dest_mode = ins.get_trit_range(10, 11);
                 Word dest_reg = ins.get_trit_range(8, 9);
 
                 Word src_mode = ins.get_trit_range(6, 7);
                 Word src_reg = ins.get_trit_range(4, 5);
 
-                std::pair<Word, Word> result;
-                if (dest_mode.to_int32() == -3) {
-                // std::cout << "DBG485 " << regs[dest_reg.to_int32() + 4].to_int32() << '\n';
-                    result = regs[dest_reg.to_int32() + 4].sub_with_borrow(get_addr_mode(cycles, memory, src_mode, src_reg, imm2));
-                // std::cout << "DBG487 " << get_addr_mode(cycles, memory, src_mode, src_reg, imm2).to_int32() << '\n';
+                Word dest = get_addr_mode(cycles, memory,
+                    dest_mode, dest_reg, imm);
+                Word src = get_addr_mode(cycles, memory,
+                    src_mode, src_reg, imm2);
+
+                Word result;
+
+                if (dest < src) {
+                    result = Word::from_int32(-1);
                 }
-                else if (src_mode.to_int32() == -2) {
-                    result = memory.get_word(imm).sub_with_borrow(get_addr_mode(cycles, memory, src_mode, src_reg, imm2));
+                else if (dest > src) {
+                    result = Word::ONE;
                 }
                 else {
-                    Word addr = regs[dest_reg.to_int32() + 4] + imm;
-                    result = memory.get_word(addr).sub_with_borrow(get_addr_mode(cycles, memory, src_mode, src_reg, imm2));
+                    result = Word::ZERO;
                 }
 
-                // std::cout << "DBG495 " << result.first.to_int32() << '\n';
-                set_sign_flag(cycles, memory, result.first);
-                flags.set_bct_trit(0, result.second.get_bct());
+                set_sign_flag(cycles, memory, result);
+
+                if (opcode.to_int32() == INS_CST) {
+                    if (dest_mode.to_int32() == -3) {
+                        regs[dest_reg.to_int32() + 4] = result;
+                    }
+                    else if (dest_mode.to_int32() == -2) {
+                        memory.set_word(imm, result);
+                    }
+                    else if (dest_mode.to_int32() == -1) {
+                        Word addr = regs[dest_reg.to_int32() + 4] + imm;
+                        memory.set_word(addr, result);
+                    }
+                }
+
                 break;
             }
             case INS_CALL: {
-                // std::cout << "dbg455 " << regs[REG_SP].to_int32() << '\n';
                 regs[REG_SP] = regs[REG_SP] - Word::TWO;
                 memory.set_word(regs[REG_SP], regs[REG_IP]);
                 cycles = cycles + (regs[REG_IP] - imm);
@@ -509,7 +583,6 @@ namespace termite {
                 break;
             }
             case INS_RET: {
-                // std::cout << "dbg465 " << regs[REG_SP].to_int32() << '\n';
                 Word val_at_sp = memory.get_word(regs[REG_SP]);
                 cycles = cycles + (regs[REG_IP] - val_at_sp);
                 regs[REG_IP] = val_at_sp;
@@ -634,25 +707,11 @@ namespace termite {
                         lo -= 21523360;
                         regs[REG_AX] = Word::from_int32(lo);
                         regs[REG_DX] = Word::from_int32(hi);
-                    } else if (code == -28) { // CA
+                    }
+                    else if (code == -28) { // CA
                         std::cout << st.top().to_str();
                     }
                 }
-                break;
-            }
-            case INS_XCHG: {
-                Word dest_mode = ins.get_trit_range(10, 11);
-                Word dest_reg = ins.get_trit_range(8, 9);
-
-                Word src_mode = ins.get_trit_range(6, 7);
-                Word src_reg = ins.get_trit_range(4, 5);
-
-                if (dest_mode.to_int32() == -3 && src_mode.to_int32() == -3) {
-                    Word temp = regs[dest_reg.to_int32() + 4];
-                    regs[dest_reg.to_int32() + 4] = regs[src_reg.to_int32() + 4];
-                    regs[src_reg.to_int32() + 4] = temp;
-                }
-
                 break;
             }
             case INS_FLD: {
@@ -765,39 +824,40 @@ namespace termite {
                 set_sign_flag_float(cycles, memory, result);
                 break;
             }
-        case INS_FATAN: {
-            TerFloat x = st.top(); st.pop();
-            TerFloat y = st.top(); st.pop();
+            case INS_FATAN: {
+                TerFloat x = st.top(); st.pop();
+                TerFloat y = st.top(); st.pop();
 
-            TerFloat result;
+                TerFloat result;
 
-            if (x == TerFloat::ZERO) {
-                if (y == TerFloat::ZERO) result = TerFloat::NAN_;
-                else if (y > TerFloat::ZERO) result = TerFloat::HALF_PI;
-                else result = -TerFloat::HALF_PI;
-            } else {
-                result = (y / x).atan();
-
-                if (x < TerFloat::ZERO) {
-                    if (y >= TerFloat::ZERO) result = result + TerFloat::PI;
-                    else result = result - TerFloat::PI;
+                if (x == TerFloat::ZERO) {
+                    if (y == TerFloat::ZERO) result = TerFloat::NAN_;
+                    else if (y > TerFloat::ZERO) result = TerFloat::HALF_PI;
+                    else result = -TerFloat::HALF_PI;
                 }
-            }
+                else {
+                    result = (y / x).atan();
 
-            st.push(result);
-            set_sign_flag_float(cycles, memory, result);
-            break;
-        }
-            // case INS_FATAN: {
-            //     TerFloat b = st.top();
-            //     st.pop();
-            //     TerFloat a = st.top();
-            //     st.pop();
-            //     TerFloat result = (b/a).atan();
-            //     st.push(result);
-            //     set_sign_flag_float(cycles, memory, result);
-            //     break;
-            // }
+                    if (x < TerFloat::ZERO) {
+                        if (y >= TerFloat::ZERO) result = result + TerFloat::PI;
+                        else result = result - TerFloat::PI;
+                    }
+                }
+
+                st.push(result);
+                set_sign_flag_float(cycles, memory, result);
+                break;
+            }
+                          // case INS_FATAN: {
+                          //     TerFloat b = st.top();
+                          //     st.pop();
+                          //     TerFloat a = st.top();
+                          //     st.pop();
+                          //     TerFloat result = (b/a).atan();
+                          //     st.push(result);
+                          //     set_sign_flag_float(cycles, memory, result);
+                          //     break;
+                          // }
             case INS_FEXP: {
                 TerFloat a = st.top();
                 st.pop();
@@ -830,83 +890,108 @@ namespace termite {
                 set_sign_flag_float(cycles, memory, result);
                 break;
             }
-            case INS_FCMP: {
+            case INS_FCMP:
+            case INS_FCST: {
                 TerFloat b = st.top();
                 st.pop();
                 TerFloat a = st.top();
                 st.pop();
-                TerFloat result = a - b;
-                if(a == TerFloat::NEGATIVE_INFINITY) {
-                    if(b == TerFloat::NEGATIVE_INFINITY) {
-                        result = TerFloat::from_double(0.0);
-                    } else {
-                        result = TerFloat::from_double(1.0);
-                    }
-                } else if(a == TerFloat::POSITIVE_INFINITY) {
-                    if(b == TerFloat::POSITIVE_INFINITY) {
-                        // std::cout << "!!!!DBG842" << '\n';
-                        result = TerFloat::from_double(0.0);
-                    } else {
-                        result = TerFloat::from_double(-1.0);
-                    }
+
+                Word result;
+
+                if (a < b) {
+                    result = Word::from_int32(-1);
                 }
-
-                // like fsub but doesn't actually push the result, just sets the flag
-                set_sign_flag_float(cycles, memory, result);
-                break;
-            }
-case INS_LDT: {
-    Word src_mode = ins.get_trit_range(10, 11);
-    Word src_reg  = ins.get_trit_range(8, 9);
-
-    Tryte loaded_tryte;
-
-        if (src_mode.to_int32() == -4) {
-        loaded_tryte = imm.get_lo_tryte();
-    } else if (src_mode.to_int32() == -3) {
-        loaded_tryte = regs[src_reg.to_int32() + 4].get_lo_tryte();
-    }
-    else if (src_mode.to_int32() == -2) {
-        loaded_tryte = memory.get_tryte(imm);
-    }
-    else {
-        Word addr = regs[src_reg.to_int32() + 4] + imm;
-        loaded_tryte = memory.get_tryte(addr);
-    }
-
-    regs[REG_AX] = Word(loaded_tryte, Tryte::from_int16(0));
-    // std::cout << "DBG875 " << loaded_tryte.to_int16() << '\n';
-    // std::cout << "DBG876 " << regs[REG_AX].to_int32() << '\n';
-    break;
-}
-            //             case INS_LDT: {
-            //     Word src_mode = ins.get_trit_range(10, 11);
-            //     Word src_reg = ins.get_trit_range(8, 9);
-            //     Tryte loaded_tryte = get_addr_mode(cycles, memory, src_mode, src_reg, imm).get_lo_tryte();
-            //     Word new_ax = Word(loaded_tryte, Tryte::from_int16(0));
-            //     regs[REG_AX] = new_ax;
-            //     break;
-            // }
-                                    case INS_STT: {
-                Word ax_word = regs[REG_AX];
-                Tryte ax_lo_tryte = ax_word.get_lo_tryte();
-Word dest_mode = ins.get_trit_range(10, 11);
-                Word dest_reg = ins.get_trit_range(8, 9);
-
-                
-
-                if (dest_mode.to_int32() == -3) {
-                    regs[dest_reg.to_int32() + 4] = Word(ax_lo_tryte, Tryte::from_int16(0));
-                }
-                else if (dest_mode.to_int32() == -2) {
-                    memory.set_tryte(imm, ax_lo_tryte);
+                else if (a > b) {
+                    result = Word::ONE;
                 }
                 else {
-                    Word addr = regs[dest_reg.to_int32() + 4] + imm;
-                    memory.set_tryte(addr, ax_lo_tryte);
+                    result = Word::ZERO;
                 }
+
+                set_sign_flag(cycles, memory, result);
+
+                if (opcode.to_int32() == INS_FCST) {
+                    Word dest_mode = ins.get_trit_range(10, 11);
+                    Word dest_reg = ins.get_trit_range(8, 9);
+
+                    if (dest_mode.to_int32() == -3) {
+                        regs[dest_reg.to_int32() + 4] = result;
+                    }
+                    else if (dest_mode.to_int32() == -2) {
+                        memory.set_word(imm, result);
+                    }
+                    else if (dest_mode.to_int32() == -1) {
+                        Word addr = regs[dest_reg.to_int32() + 4] + imm;
+                        memory.set_word(addr, result);
+                    }
+                }
+
                 break;
             }
+                         // case INS_FCMP: {
+                         //     TerFloat b = st.top();
+                         //     st.pop();
+                         //     TerFloat a = st.top();
+                         //     st.pop();
+                         //     TerFloat result = a - b;
+                         //     if (a == TerFloat::NEGATIVE_INFINITY) {
+                         //         if (b == TerFloat::NEGATIVE_INFINITY) {
+                         //             result = TerFloat::from_double(0.0);
+                         //         }
+                         //         else {
+                         //             result = TerFloat::from_double(1.0);
+                         //         }
+                         //     }
+                         //     else if (a == TerFloat::POSITIVE_INFINITY) {
+                         //         if (b == TerFloat::POSITIVE_INFINITY) {
+                         //             // std::cout << "!!!!DBG842" << '\n';
+                         //             result = TerFloat::from_double(0.0);
+                         //         }
+                         //         else {
+                         //             result = TerFloat::from_double(-1.0);
+                         //         }
+                         //     }
+
+                         //     // like fsub but doesn't actually push the result, just sets the flag
+                         //     set_sign_flag_float(cycles, memory, result);
+                         //     break;
+                         // }
+                         // case INS_FCST: {
+                         //     Word dest_mode = ins.get_trit_range(10, 11);
+                         //     Word dest_reg = ins.get_trit_range(8, 9);
+
+                         //     TerFloat b = st.top();
+                         //     st.pop();
+                         //     TerFloat a = st.top();
+                         //     st.pop();
+
+                         //     Word result;
+
+                         //     if (a < b) {
+                         //         result = Word::from_int32(-1);
+                         //     }
+                         //     else if (a > b) {
+                         //         result = Word::ONE;
+                         //     }
+                         //     else {
+                         //         result = Word::ZERO;
+                         //     }
+
+                         //     if (dest_mode.to_int32() == -3) {
+                         //         regs[dest_reg.to_int32() + 4] = result;
+                         //     }
+                         //     else if (dest_mode.to_int32() == -2) {
+                         //         memory.set_word(imm, result);
+                         //     }
+                         //     else if (dest_mode.to_int32() == -1) {
+                         //         Word addr = regs[dest_reg.to_int32() + 4] + imm;
+                         //         memory.set_word(addr, result);
+                         //     }
+
+                         //     set_sign_flag(cycles, memory, result);
+                         //     break;
+                         // }
             case INS_FILD: {
                 Word src_mode = ins.get_trit_range(10, 11);
                 Word src_reg = ins.get_trit_range(8, 9);
@@ -915,7 +1000,7 @@ Word dest_mode = ins.get_trit_range(10, 11);
                 break;
             }
             case INS_FIST: {
-       
+
                 TerFloat top = st.top();
 
                 Word dest_mode = ins.get_trit_range(10, 11);
@@ -942,11 +1027,9 @@ Word dest_mode = ins.get_trit_range(10, 11);
                 st.push(result);
                 set_sign_flag_float(cycles, memory, result);
                 break;
-            }      
+            }
             }
         }
-
-
     }
 
     void CPU::exec_text(std::string& text, Mem& memory, bool verbose) {

@@ -85,55 +85,61 @@ Note 2: Logical/shift operations do not work the same way as normal, because the
 |Opcode (nonary)|Mnemonic|Description                       |Operands                              |Action                              |
 |---------------|--------|----------------------------------|--------------------------------------|------------------------------------|
 |`DD`           |`mov`   |Move                              |`dest` (reg/disp/idx), `src `(imm/reg/disp/idx) |`dest = src`                        |
-|`DC`           |`push`  |Push word onto stack              |`src` (imm/reg/disp/idx)                   |`sp = sp - 2; [sp] = src`           |
-|`DB`           |`pop`   |Pop word off stack and store it   |`dest` (reg/disp/idx)                      |`dest = [sp]; sp = sp + 2`          |
-|`DA`           |`pushf` |Push flag register on-to stack     |No operands                          |`sp = sp - 2; [sp] = flags`         |
-|`D0`           |`popf`  |Pop the stack top to flag register|No operands                           |`flags = [sp]; sp = sp + 2`         |
-|`D1`           |`and`   |Trit-wise logical AND             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest & src`                 |
-|`D2`           |`or`    |Trit-wise logical OR              |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest \| src`                |
-|`D3`           |`xor`   |Trit-wise logical XOR             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest ^ src`                 |
-|`D4`           |`shl`   |Shift left                        |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest << src`                |
-|`CD`           |`shr`   |Shift right                       |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest >> src`                |
-|`CC`           |`add`   |Add                               |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest + src`                 |
-|`CB`           |`adc`   |Add with carry                    |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest + src + CF`            |
-|`CA`           |`sub`   |Subtract                          |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest + src`                 |
-|`C0`           |`sbb`   |Subtract with borrow              |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest - src - CF`            |
-|`C1`           |`mul`   |Multiply                          |`src` (reg/disp/idx)                       |`(dx ax) = ax * src` (`dx` stores high word of the 2-word result, `ax` stores low word)|
-|`C2`           |`div`   |Divide                            |`src` (reg/disp/idx)                       |`ax = ax / src; dx = ax % src`      |
-|`C3`           |`neg`   |Negate/trit-wise logical NOT      |`src` (reg/disp/idx)                       |`src = -src`                        |
-|`C4`           |`cmp`   |Compare                           |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`set-flags(dest - src)`              |
-|`BD`           |`call`  |Call procedure                    |`dest` (imm)                          |`sp = sp - 2; [sp] = ip; ip = dest;`|
-|`BC`           |`ret`   |Return from procedure             |No operands                           |`ip = [sp]; sp = sp + 2`            |
-|`BB`           |`jmp`   |Unconditional jump                |`dest` (imm)                          |`ip = dest`                         |
-|`BA`           |`jl`    |Jump if less than                 |`dest` (imm)                          |`ip = dest` if `SF < 0`             |
-|`B0`           |`jle`   |Jump if less than or equal        |`dest` (imm)                          |`ip = dest` if `SF <= 0`            |
-|`B1`           |`jg`    |Jump if greater than              |`dest` (imm)                          |`ip = dest` if `SF > 0`             |
-|`B2`           |`jge`   |Jump if greater than or equal     |`dest` (imm)                          |`ip = dest` if `SF >= 0`            |
-|`B3`           |`je`    |Jump if equal                     |`dest` (imm)                          |`ip = dest` if `SF == 0`            |
-|`B4`           |`jne`   |Jump if not equal                 |`dest` (imm)                          |`ip = dest` if `SF != 0`            |
-|`AD`           |`jc`    |Jump if carry                     |`dest` (imm)                          |`ip = dest` if `CF != 0`            |
-|`AC`           |`jnc`   |Jump if not carry                 |`dest` (imm)                          |`ip = dest` if `CF == 0`            |
-|`AB`           |`int`   |Software interrupt                |`vec` (imm)                           |Call the interrupt handler with interrupt vector `vec` (currently this is just simulated by an if-statement in the emulator)|
-|`AA`           |`xchg`   |Exchange               |tba|tba|
-|`A0`           |`fld`   |Float load             |`addr` (disp/imm) |`push([addr], [addr + 1] w/ trytes re-interpreted as a float)`                 |
-|`A1`           |`fst`   |Float store             |`addr` (disp/imm)|`[addr], [addr + 1] = top()`                 |
-|`A2`           |`fstp`   |Float store and pop             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`[addr], [addr + 1] = pop()`                 |
-|`A3`           |`fadd`   |Float add             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() + pop())`                 |
-|`A4`           |`fsub`   |Float subtract             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() - pop())`                 |
-|`0D`           |`fmul`   |Float multiply             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() * pop())`                 |
-|`0C`           |`fdiv`   |Float divide             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() / pop())`                 |
-|`0B`           |`fsqrt`   |Float square root             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(sqrt(pop());`              |
-|`0A`           |`fsin`   |Float sine             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(sin(pop());`                 |
-|`00`           |`fcos`   |Float cosine             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(cos(pop());`                |
-|`01`           |`ftan`   |Float tangent             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(tan(pop());`              |
-|`02`           |`fatan`   |Float inverse tangent (2-argument)             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(atan(pop()/pop());`                |
-
-|`03`           |`fexp`   |Float exponent            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(exp(pop());`                 |
-|`04`           |`flog`   |Float logarithm            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(log(pop());`                |
-|`1D`           |`fabs`   |Float absolute value            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(abs(pop());`                 |
-|`1C`           |`ffloor`   |Float floor            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(floor(pop());`                 |
-|`1B`           |`fcmp`   |Float compare            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)||
-
+|`DC`           |`ldt`   |Load tryte into lower tryte of `%ax`                            |`src `(imm/reg/disp/idx) |`ax = (0 src)`                        |
+|`DB`           |`stt`   |Store lower tryte of `%ax`                           |`src `(imm/reg/disp/idx) |`src = lower tryte of ax`                        |
+|`DA`           |`xchg`   |Exchange               |`dest` (reg/disp/idx), `src `(reg/disp/idx)|Swaps values of `dest` and `src`|
+|`D0`           |`push`  |Push word onto stack              |`src` (imm/reg/disp/idx)                   |`sp = sp - 2; [sp] = src`           |
+|`D1`           |`pop`   |Pop word off stack and store it in `dest`  |`dest` (reg/disp/idx)                      |`dest = [sp]; sp = sp + 2`          |
+|`D2`           |`pushf` |Push flag register on-to stack     |No operands                          |`sp = sp - 2; [sp] = flags`         |
+|`D3`           |`popf`  |Pop the stack top to flag register|No operands                           |`flags = [sp]; sp = sp + 2`         |
+|`D4`           |`and`   |Trit-wise logical AND             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest & src`                 |
+|`CD`           |`or`    |Trit-wise logical OR              |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest \| src`                |
+|`CC`           |`xor`   |Trit-wise logical XOR             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest ^ src`                 |
+|`CB`           |`shl`   |Shift left                        |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest << src`                |
+|`CA`           |`shr`   |Shift right                       |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest >> src`                |
+|`C0`           |`add`   |Add                               |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest + src`                 |
+|`C1`           |`adc`   |Add with carry                    |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest + src + CF`            |
+|`C2`           |`sub`   |Subtract                          |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest + src`                 |
+|`C3`           |`sbb`   |Subtract with borrow              |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`dest = dest - src - CF`            |
+|`C4`           |`mul`   |Multiply                          |`src` (reg/disp/idx)                       |`(dx ax) = ax * src` (`dx` stores high word of the 2-word result, `ax` stores low word)|
+|`BD`           |`div`   |Divide                            |`src` (reg/disp/idx)                       |`ax = ax / src; dx = ax % src`      |
+|`BC`           |`neg`   |Negate/trit-wise logical NOT      |`src` (reg/disp/idx)                       |`src = -src`                        |
+|`BB`           |`cmp`   |Compare                           |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`set-flags(dest - src)`              |
+|`BA`           |`cst`   |Compare and store sign flag in `dest`                           |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`set-flags(dest - src); dest = SF`              |
+|`B0`           |`call`  |Call procedure                    |`dest` (imm)                          |`sp = sp - 2; [sp] = ip; ip = dest;`|
+|`B1`           |`ret`   |Return from procedure             |No operands                           |`ip = [sp]; sp = sp + 2`            |
+|`B2`           |`jmp`   |Unconditional jump                |`dest` (imm)                          |`ip = dest`                         |
+|`B3`           |`jl`    |Jump if less than                 |`dest` (imm)                          |`ip = dest` if `SF < 0`             |
+|`B4`           |`jle`   |Jump if less than or equal        |`dest` (imm)                          |`ip = dest` if `SF <= 0`            |
+|`AD`           |`jg`    |Jump if greater than              |`dest` (imm)                          |`ip = dest` if `SF > 0`             |
+|`AC`           |`jge`   |Jump if greater than or equal     |`dest` (imm)                          |`ip = dest` if `SF >= 0`            |
+|`AB`           |`je`    |Jump if equal                     |`dest` (imm)                          |`ip = dest` if `SF == 0`            |
+|`AA`           |`jne`   |Jump if not equal                 |`dest` (imm)                          |`ip = dest` if `SF != 0`            |
+|`A0`           |`jc`    |Jump if carry                     |`dest` (imm)                          |`ip = dest` if `CF != 0`            |
+|`A1`           |`jnc`   |Jump if not carry                 |`dest` (imm)                          |`ip = dest` if `CF == 0`            |
+|`A2`           |`int`   |Software interrupt                |`vec` (imm)                           |Call the interrupt handler with interrupt vector `vec` (currently this is just simulated by an if-statement in the emulator)|
+|`2A`           |`fld`   |Float load             |`addr` (disp/imm) |`push([addr], [addr + 1] w/ trytes re-interpreted as a float)`                 |
+|`20`           |`fst`   |Float store             |`addr` (disp/imm)|`[addr], [addr + 1] = top()`                 |
+|`21`           |`fstp`   |Float store and pop             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`[addr], [addr + 1] = pop()`                 |
+|`22`           |`fadd`   |Float add             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() + pop())`                 |
+|`23`           |`fsub`   |Float subtract             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() - pop())`                 |
+|`24`           |`fmul`   |Float multiply             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() * pop())`                 |
+|`3D`           |`fdiv`   |Float divide             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() / pop())`                 |
+|`3C`           |`fsqrt`   |Float square root             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(sqrt(pop())`              |
+|`3B`           |`fsin`   |Float sine             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(sin(pop())`                 |
+|`3A`           |`fcos`   |Float cosine             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(cos(pop())`                |
+|`30`           |`ftan`   |Float tangent             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(tan(pop())`              |
+|`31`           |`fatan`   |Float inverse tangent (2-argument)             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(atan(pop()/pop())`                |
+|`32`           |`fexp`   |Float exponent (base e)            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(exp(pop())`                 |
+|`33`           |`flog`   |Float logarithm (base e)            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(log(pop())`                |
+|`34`           |`fabs`   |Float absolute value            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(abs(pop())`                 |
+|`4D`           |`ffloor`   |Float floor            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(floor(pop())`                 |
+|`4C`           |`fcmp`   |Float compare            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`set-flags(pop() - pop())`|
+|`4B`           |`fcst`   |Float compare and store sign flag in `%ax`           |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`set-flags(dest - src); ax = SF` |
+|`4A`           |`fild`   |Float integer load           |`addr` (imm/reg/disp/idx) | `push(float([addr]))` |
+|`40`           |`fist`   |Float integer store           |`addr` (imm/reg/disp/idx) | `[addr] = int(top())` |
+|`41`           |`fistp`   |Float integer store and pop           |`addr` (imm/reg/disp/idx) | `[addr] = int(pop())` |
+|`42`           |`fneg`   |Float negate          | None | `push(-pop())` |
 
 # Instruction format
 All instructions are 3 words in length. The first word is the main part of the instruction, the other 2 words are used to store single-word constants. In 1-operand instructions, any single-word constant which is required for the operand (if it is in immediate, displacement or indexed addressing mode) will be stored in the second word. In 2-operand instructions, any single-word constant which is required for the first operand will be stored in the second word, and single-word. Some instructions will not require all of the 3 words, in that case the unused words are padded with 0s. Padding out every instruction to 3 words is wasteful, but it makes the CPU much easier to implement by making all the instructions a fixed width, and memory is not much of a concern for this emulator currently so it is like this for now.

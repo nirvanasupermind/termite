@@ -68,6 +68,10 @@ namespace anthill {
             str += "NOTEQ";
             break;
         }
+        case TokenType::SPACESHIP: {
+            str += "SPACESHIP";
+            break;
+        }
         case TokenType::AMPER: {
             str += "AMPER";
             break;
@@ -80,12 +84,20 @@ namespace anthill {
             str += "PIPE";
             break;
         }
+        case TokenType::TILDE: {
+            str += "TILDE";
+            break;
+        }
         case TokenType::LOGAND: {
             str += "LOGAND";
             break;
         }
         case TokenType::LOGOR: {
             str += "LOGOR";
+            break;
+        }
+                case TokenType::LOGXOR: {
+            str += "LOGXOR";
             break;
         }
         case TokenType::__ARGC: {

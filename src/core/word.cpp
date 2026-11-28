@@ -19,7 +19,7 @@ namespace termite {
 
     }
 
-        // This is the binary-coded ternary representation of 0
+    // This is the binary-coded ternary representation of 0
     const Word Word::ZERO(0x55555555);
     // BCT of 1
     const Word Word::ONE(0x55555556);
@@ -41,7 +41,6 @@ namespace termite {
     void Word::set_bct_trit(int i, uint8_t val) {
         bct = bct & ~(0b11 << (2 * i));
         bct = bct | (val << (2 * i));
-
     }
 
     Word Word::get_trit_range(int start, int end) const {
@@ -52,7 +51,6 @@ namespace termite {
         result = result >> Word::from_int32(start);
         return result;
     }
-
 
     Tryte Word::get_lo_tryte() const {
         return Tryte(bct & 0xffff);
@@ -359,7 +357,7 @@ std::pair<Word, Word> Word::mul32(const Word& other) const {
         if(*this < Word::ZERO) {
             Word neg_this = -(*this);
             std::pair<Word, Word> neg_this_dm_other = neg_this.divmod(other);
-            return std::make_pair(-(neg_this_dm_other.first + Word::ONE),other-neg_this_dm_other.second);
+            return std::make_pair(-neg_this_dm_other.first,-neg_this_dm_other.second);
         }
 
         std::pair<Word, Word> result;

@@ -1,4 +1,3 @@
-
 #include "lexer.h"
 #include "token.h"
 #include <cctype>
@@ -15,7 +14,8 @@ namespace termite {
         : text(text), line(1), pos(0), current(0) {
         if (!this->text.empty()) {
             current = this->text[0];
-        } else {
+        }
+        else {
             current = 0; // EOF
         }
     }
@@ -28,7 +28,8 @@ namespace termite {
         ++pos;
         if (pos < static_cast<int>(text.size())) {
             current = text[pos];
-        } else {
+        }
+        else {
             current = 0; // EOF
         }
     }
@@ -38,14 +39,14 @@ namespace termite {
 
         // current already holds the first character
         while (current &&
-               (std::isalnum(static_cast<unsigned char>(current)) ||
+            (std::isalnum(static_cast<unsigned char>(current)) ||
                 current == '_' || current == '-')) {
             ident += current;
             advance();
         }
 
         // classify identifier
-        if (std::find(INSTR_NAMES.begin(), INSTR_NAMES.end(), ident) != INSTR_NAMES.end()) {
+        if (INSTR_NAMES.find(ident) != INSTR_NAMES.end()) {
             return Token(line, TokenType::INSTR_NAME, ident);
         }
         if (std::find(REG_NAMES.begin(), REG_NAMES.end(), ident) != REG_NAMES.end()) {
@@ -72,7 +73,7 @@ namespace termite {
                 advance();
 
                 while (current &&
-                       (current == 'A' || current == 'a' ||
+                    (current == 'A' || current == 'a' ||
                         current == '0' || current == '1')) {
                     number_str += current;
                     advance();
@@ -83,7 +84,7 @@ namespace termite {
                 advance();
 
                 while (current &&
-                       (current == 'A' || current == 'a' ||
+                    (current == 'A' || current == 'a' ||
                         current == 'B' || current == 'b' ||
                         current == 'C' || current == 'c' ||
                         current == 'D' || current == 'd' ||
@@ -122,7 +123,7 @@ namespace termite {
                 advance();
             }
             else if (current == '.' || current == '-' ||
-                     std::isdigit(static_cast<unsigned char>(current))) {
+                std::isdigit(static_cast<unsigned char>(current))) {
                 tokens.push_back(generate_number());
             }
             else if (current == ';') {
@@ -136,7 +137,7 @@ namespace termite {
                 }
             }
             else if (current == '_' ||
-                     std::isalpha(static_cast<unsigned char>(current))) {
+                std::isalpha(static_cast<unsigned char>(current))) {
                 tokens.push_back(generate_identifier());
             }
             else if (current == ':') {
@@ -173,7 +174,7 @@ namespace termite {
             }
             else {
                 std::string msg = "line " + std::to_string(line) +
-                                  ": error: illegal character '";
+                    ": error: illegal character '";
                 msg.push_back(current);
                 msg.push_back('\'');
                 throw msg;
@@ -294,7 +295,7 @@ namespace termite {
 //             if(current == 't') {
 //                 number_str += current;
 //                 advance();
-                        
+
 //                 while (current && (current == 'A' || current == 'a' || current == '0' || current == '1')) {
 //                     number_str += current;
 //                     advance();

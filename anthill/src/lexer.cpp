@@ -135,8 +135,13 @@ namespace anthill {
                     advance();
                 }
                 else if (current == '=') {
-                    tokens.push_back(Token(old_line, TokenType::LTEQ, "<="));
                     advance();
+                    if(current == '>') {
+                        tokens.push_back(Token(old_line, TokenType::SPACESHIP, "<=>"));
+                        advance();
+                    } else {
+                        tokens.push_back(Token(old_line, TokenType::LTEQ, "<="));
+                    }
                 }
                 else {
                     tokens.push_back(Token(old_line, TokenType::LESS, "<"));
@@ -197,7 +202,11 @@ namespace anthill {
             else if (current == '^') {
                 int old_line = line;
                 advance();
-                if (current == '=') {
+                if (current == '^') {
+                    tokens.push_back(Token(old_line, TokenType::LOGXOR, "^^"));
+                    advance();
+                }
+                else if (current == '=') {
                     tokens.push_back(Token(old_line, TokenType::ASXOR, "^="));
                     advance();
                 }
@@ -219,6 +228,10 @@ namespace anthill {
                 else {
                     tokens.push_back(Token(old_line, TokenType::PIPE, "|"));
                 }
+            }
+            else if (current == '~') {
+                tokens.push_back(Token(line, TokenType::TILDE, "~"));
+                advance();
             }
             else if (current == ',') {
                 tokens.push_back(Token(line, TokenType::COMMA, ","));

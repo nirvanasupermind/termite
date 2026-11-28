@@ -3,11 +3,16 @@ void putc(char c) {
     __asm__("mov %ax,%dx\nmov $0nD0,%ax\nint $0\nmov %dx,%ax\n");
 }
 
-void puti(int i) {
+
+void fputi(int i) {
     i;
     __asm__("mov %ax,%dx\nmov $0nDC,%ax\nint $0\nmov %dx,%ax\n");
 }
 
+void puti(int i) {
+    fputi(i);
+    putc('\n');
+}
 
 void putf(float f) {
     f;

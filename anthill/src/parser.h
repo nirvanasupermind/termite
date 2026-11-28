@@ -29,12 +29,14 @@ namespace anthill {
         std::shared_ptr<Node> term(const TokenType& terminator = TokenType::XEOF);
         std::shared_ptr<Node> factor(const TokenType& terminator = TokenType::XEOF);
         std::shared_ptr<Node> shift_expr(const TokenType& terminator = TokenType::XEOF);
+        std::shared_ptr<Node> spaceship_expr(const TokenType& terminator = TokenType::XEOF);
         std::shared_ptr<Node> cmp_expr(const TokenType& terminator = TokenType::XEOF);
         std::shared_ptr<Node> eq_expr(const TokenType& terminator = TokenType::XEOF);
         std::shared_ptr<Node> and_expr(const TokenType& terminator = TokenType::XEOF);
         std::shared_ptr<Node> xor_expr(const TokenType& terminator = TokenType::XEOF);
         std::shared_ptr<Node> or_expr(const TokenType& terminator = TokenType::XEOF);
         std::shared_ptr<Node> logand_expr(const TokenType& terminator = TokenType::XEOF);
+        std::shared_ptr<Node> logxor_expr(const TokenType& terminator = TokenType::XEOF);
         std::shared_ptr<Node> logor_expr(const TokenType& terminator = TokenType::XEOF);
         std::shared_ptr<Node> assign_expr(const TokenType& terminator = TokenType::XEOF);
         std::shared_ptr<Node> expr(const TokenType& terminator = TokenType::XEOF);

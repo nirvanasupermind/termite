@@ -1,7 +1,12 @@
 #include "anthill/stl/assert.anthill"
 
+int f(int x) {
+    int g(int x) {
+        return x * x;
+    }
+    return g(x) + 1;
+}
 int main() {
-    assert(2.0+2.0==4.0);
-    putc('\n');
+    puti(f(5)); // 26
     return 0;
 }

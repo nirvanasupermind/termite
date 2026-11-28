@@ -20,7 +20,9 @@ namespace anthill {
         void set_var(const std::shared_ptr<StaticType>& var_type, const std::string& addr);
         std::string alloc_addr(const std::shared_ptr<NonFuncType>& type, const std::shared_ptr<SymbolTable>& symbol_table, bool always_global = false);
         void trunc_to_8_trits();
-   void check_type(const std::shared_ptr<NonFuncType>& expected_type, const std::shared_ptr<NonFuncType>& real_type, int line, const std::string& specific_error);
+        void check_type(const std::shared_ptr<NonFuncType>& expected_type, const std::shared_ptr<NonFuncType>& real_type, int line, const std::string& specific_error);
+        // Makes it so that if ax register was positive, it becomes 1, if ax was 0, it stays 0, if ax was negative, it becomes -1
+        void collapse_ax_to_trit();
     public:
         std::string file;
         std::shared_ptr<SymbolTable> global_scope;

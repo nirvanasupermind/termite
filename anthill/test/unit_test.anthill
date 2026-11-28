@@ -25,7 +25,148 @@ int main() {
     assert(3935 / -64 == -61);
     puts("test 12: integer division with - and +\n");
     assert(-3935 / 64 == -61);
-    puts("test 13: integer division with +-and -\n");
+    puts("test 13: integer division with - sand -\n");
     assert(-3935 / -64 == 61);
+    puts("test 14: integer modulo with + and +\n");
+    assert(3935 % 64 == 31);
+    puts("test 15: integer modulo with + and -\n");
+    assert(3935 % -64 == 31);
+    puts("test 16: integer modulo with - and +\n");
+    assert(-3935 % 64 == -31);
+    puts("test 17: integer modulo with - and -\n");
+    assert(-3935 % -64 == -31);
+    puts("test 18: tritwise and\n");
+    assert((28 & 43) == -38);
+    puts("test 19: tritwise or\n");
+    assert((28 | 43) == 109);
+    puts("test 20: tritwise xor\n");
+    assert((28 ^ 43) == 26);
+    puts("test 21: ternary AND truth table\n");
+    assert((-1 & -1) == -1);
+    assert((-1 &  0) == -1);
+    assert((-1 &  1) == -1);
+    assert(( 0 &  0) ==  0);
+    assert(( 0 &  1) ==  0);
+    assert(( 1 &  1) ==  1);
+    puts("test 22: ternary OR truth table\n");
+    assert((-1 | -1) == -1);
+    assert((-1 |  0) ==  0);
+    assert((-1 |  1) ==  1);
+    assert(( 0 |  0) ==  0);
+    assert(( 0 |  1) ==  1);
+    assert(( 1 |  1) ==  1);
+    puts("test 23: ternary XOR truth table\n");
+    assert((-1 ^ -1) == -1);
+    assert((-1 ^  0) ==  0);
+    assert((-1 ^  1) ==  1);
+    assert(( 0 ^  0) ==  0);
+    assert(( 0 ^  1) ==  0);
+    assert(( 1 ^  1) == -1);
+    puts("test 24: logical NOT\n");
+    assert((!(-1)) == 1);
+    assert((!0) == 0);
+    assert((!1) == -1);
+    puts("test 25: logical AND\n");
+
+    assert((-1 && -1) == -1);
+    assert((-1 &&  0) == -1);
+    assert((-1 &&  1) == -1);
+
+    assert(( 0 && -1) == -1);
+    assert(( 0 &&  0) ==  0);
+    assert(( 0 &&  1) ==  0);
+
+    assert(( 1 && -1) == -1);
+    assert(( 1 &&  0) ==  0);
+    assert(( 1 &&  1) ==  1);
+
+    // Non-normalized operands
+    assert((-42 && -17) == -1);
+    assert((-42 &&  17) == -1);
+    assert(( 42 && -17) == -1);
+    assert(( 42 &&  17) ==  1);
+    assert(( 42 &&   0) ==  0);
+    assert((  0 && -17) == -1);
+
+    puts("test 26: logical OR\n");
+
+    assert((-1 || -1) == -1);
+    assert((-1 ||  0) ==  0);
+    assert((-1 ||  1) ==  1);
+
+    assert(( 0 || -1) ==  0);
+    assert(( 0 ||  0) ==  0);
+    assert(( 0 ||  1) ==  1);
+
+    assert(( 1 || -1) ==  1);
+    assert(( 1 ||  0) ==  1);
+    assert(( 1 ||  1) ==  1);
+
+    // Non-normalized operands
+    assert((-42 || -17) == -1);
+    assert((-42 ||  17) ==  1);
+    assert(( 42 || -17) ==  1);
+    assert(( 42 ||  17) ==  1);
+    assert(( 42 ||   0) ==  1);
+    assert((  0 || -17) ==  0);
+
+
+    puts("test 27: logical XOR\n");
+
+    assert((-1 ^^ -1) == -1);
+    assert((-1 ^^  0) ==  0);
+    assert((-1 ^^  1) ==  1);
+
+    assert(( 0 ^^ -1) ==  0);
+    assert(( 0 ^^  0) ==  0);
+    assert(( 0 ^^  1) ==  0);
+
+    assert(( 1 ^^ -1) ==  1);
+    assert(( 1 ^^  0) ==  0);
+    assert(( 1 ^^  1) == -1);
+
+    // Non-normalized operands
+    assert((-42 ^^ -17) == -1);
+    assert((-42 ^^  17) ==  1);
+    assert(( 42 ^^ -17) ==  1);
+    assert(( 42 ^^  17) == -1);
+    assert(( 42 ^^   0) ==  0);
+    assert((  0 ^^ -17) ==  0);
+
+    puts("test 28: less than\n");
+    assert((62 < 10) == -1);
+    assert((-62 < 10) == 1);
+    assert((62 < -10) == -1);
+    assert((-62 < -10) == 1);
+    assert((62 < 62) == -1);
+    assert((-62 < -62) == -1);
+    puts("test 29: less than or equal\n");
+    assert((62 <= 10) == -1);
+    assert((-62 <= 10) == 1);
+    assert((62 <= -10) == -1);
+    assert((-62 <= -10) == 1);
+    assert((62 <= 62) == 1);
+    assert((-62 <= -62) == 1);
+    puts("test 30: greater than\n");
+    assert((62 > 10) == 1);
+    assert((-62 > 10) == -1);
+    assert((62 > -10) == 1);
+    assert((-62 > -10) == -1);
+    assert((62 > 62) == -1);
+    assert((-62 > -62) == -1);
+    puts("test 31: greater than or equal\n");
+    assert((62 >= 10) == 1);
+    assert((-62 >= 10) == -1);
+    assert((62 >= -10) == 1);
+    assert((-62 >= -10) == -1);
+    assert((62 >= 62) == 1);
+    assert((-62 >= -62) == 1);
+    puts("test 32: spaceship operator\n");
+    assert((62 <=> 10) == 1);
+    assert((-62 <=> 10) == -1);
+    assert((62 <=> -10) == 1);
+    assert((-62 <=> -10) == -1);
+    assert((62 <=> 62) == 0);
+    assert((-62 <=> -62) == 0);
     return 0;
 }

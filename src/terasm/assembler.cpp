@@ -17,13 +17,14 @@ namespace termite {
 
     void Assembler::error() const {
         throw std::string("line " + std::to_string(current.line) +
-                          ": error: invalid syntax near '" + current.value + "'");
+            ": error: invalid syntax near '" + current.value + "'");
     }
 
     void Assembler::advance() {
         if (pos < tokens.size()) {
             current = tokens[pos++];
-        } else {
+        }
+        else {
             current = Token(current.line, TokenType::EOF_, "");
         }
     }
@@ -35,7 +36,8 @@ namespace termite {
             const Token& tok = tokens[i];
             if (tok.type == TokenType::INSTR_NAME) {
                 addr += 6; // 3 words per instruction
-            } else if (i >= 1) {
+            }
+            else if (i >= 1) {
                 const Token& prev = tokens[i - 1];
                 if (prev.type == TokenType::IDENTIFIER &&
                     tok.type == TokenType::COLON) {
@@ -87,31 +89,66 @@ namespace termite {
 
         std::string instr_name = current.value;
 
-        auto it = std::find(INSTR_NAMES.begin(), INSTR_NAMES.end(), instr_name);
+        auto it = INSTR_NAMES.find(instr_name);
         if (it == INSTR_NAMES.end()) {
             error();
         }
-        int32_t opcode = static_cast<int32_t>(it - INSTR_NAMES.begin()) - 40;
-        int num_operands = NUM_OPERANDS_TABLE.at(instr_name);
 
-        // Move to first operand token (or newline/EOF)
+        int32_t opcode = it->second.opcode;
+        int num_operands = it->second.num_operands;
+
         advance();
 
         if (num_operands == 0) {
             assemble_zero_operand_instr(opcode);
-        } else if (num_operands == 1) {
+        }
+        else if (num_operands == 1) {
             assemble_one_operand_instr(opcode);
-        } else {
+        }
+        else {
             assemble_two_operand_instr(opcode);
         }
 
-        // At this point, assemble_operand(s) leave us at end-of-line.
         if (current.type == TokenType::NEWLINE) {
-            advance();    // move to first token of the next line
-        } else if (current.type != TokenType::EOF_) {
-            error();      // junk after operands
+            advance();
+        }
+        else if (current.type != TokenType::EOF_) {
+            error();
         }
     }
+
+    // void Assembler::assemble_instr() {
+    //     if (current.type != TokenType::INSTR_NAME) {
+    //         error();
+    //     }
+
+    //     std::string instr_name = current.value;
+
+    //     auto it = std::find(INSTR_NAMES.begin(), INSTR_NAMES.end(), instr_name);
+    //     if (it == INSTR_NAMES.end()) {
+    //         error();
+    //     }
+    //     int32_t opcode = static_cast<int32_t>(it - INSTR_NAMES.begin()) - 40;
+    //     int num_operands = NUM_OPERANDS_TABLE.at(instr_name);
+
+    //     // Move to first operand token (or newline/EOF)
+    //     advance();
+
+    //     if (num_operands == 0) {
+    //         assemble_zero_operand_instr(opcode);
+    //     } else if (num_operands == 1) {
+    //         assemble_one_operand_instr(opcode);
+    //     } else {
+    //         assemble_two_operand_instr(opcode);
+    //     }
+
+    //     // At this point, assemble_operand(s) leave us at end-of-line.
+    //     if (current.type == TokenType::NEWLINE) {
+    //         advance();    // move to first token of the next line
+    //     } else if (current.type != TokenType::EOF_) {
+    //         error();      // junk after operands
+    //     }
+    // }
 
     // Parse one operand; leave `current` on the token AFTER it
     std::vector<Word> Assembler::assemble_operand() {
@@ -129,10 +166,12 @@ namespace termite {
             if (current.value.size() >= 2 &&
                 current.value[0] == '0' && current.value[1] == 't') {
                 imm = Word::from_ternary_str(current.value.substr(2));
-            } else if (current.value.size() >= 2 &&
-                       current.value[0] == '0' && current.value[1] == 'n') {
+            }
+            else if (current.value.size() >= 2 &&
+                current.value[0] == '0' && current.value[1] == 'n') {
                 imm = Word::from_nonary_str(current.value.substr(2));
-            } else {
+            }
+            else {
                 imm = Word::from_int32(std::stoi(current.value));
             }
             advance(); // consume NUMBER
@@ -170,10 +209,12 @@ namespace termite {
             if (current.value.size() >= 2 &&
                 current.value[0] == '0' && current.value[1] == 't') {
                 imm = Word::from_ternary_str(current.value.substr(2));
-            } else if (current.value.size() >= 2 &&
-                       current.value[0] == '0' && current.value[1] == 'n') {
+            }
+            else if (current.value.size() >= 2 &&
+                current.value[0] == '0' && current.value[1] == 'n') {
                 imm = Word::from_nonary_str(current.value.substr(2));
-            } else {
+            }
+            else {
                 imm = Word::from_int32(std::stoi(current.value));
             }
             advance(); // consume NUMBER
@@ -211,7 +252,7 @@ namespace termite {
 
     void Assembler::assemble_zero_operand_instr(int32_t opcode) {
         code.push_back(Word(((Word::from_int32(opcode).get_bct() & 0xff) << 24)
-                            + 0x555555));
+            + 0x555555));
         code.push_back(Word::ZERO);
         code.push_back(Word::ZERO);
     }
@@ -219,9 +260,9 @@ namespace termite {
     void Assembler::assemble_one_operand_instr(int32_t opcode) {
         std::vector<Word> operand = assemble_operand();
         code.push_back(Word(((Word::from_int32(opcode).get_bct() & 0xff) << 24)
-                            + ((operand[0].get_bct() & 0xf) << 20)
-                            + ((operand[1].get_bct() & 0xf) << 16)
-                            + 0x5555));
+            + ((operand[0].get_bct() & 0xf) << 20)
+            + ((operand[1].get_bct() & 0xf) << 16)
+            + 0x5555));
         code.push_back(operand[2]);
         code.push_back(Word::ZERO);
     }
@@ -237,11 +278,11 @@ namespace termite {
         std::vector<Word> operand2 = assemble_operand(); // src
 
         code.push_back(Word(((Word::from_int32(opcode).get_bct() & 0xff) << 24)
-                            + ((operand2[0].get_bct() & 0xf) << 20) // src addr_mode
-                            + ((operand2[1].get_bct() & 0xf) << 16) // src reg
-                            + ((operand1[0].get_bct() & 0xf) << 12) // dest addr_mode
-                            + ((operand1[1].get_bct() & 0xf) << 8)  // dest reg
-                            + 0x55));
+            + ((operand2[0].get_bct() & 0xf) << 20) // src addr_mode
+            + ((operand2[1].get_bct() & 0xf) << 16) // src reg
+            + ((operand1[0].get_bct() & 0xf) << 12) // dest addr_mode
+            + ((operand1[1].get_bct() & 0xf) << 8)  // dest reg
+            + 0x55));
         code.push_back(operand2[2]); // src imm
         code.push_back(operand1[2]); // dest imm
     }
@@ -578,7 +619,7 @@ namespace termite {
 // //         else {
 // //             assemble_instr();
 // //         }
-        
+
 // //         while (current.type == TokenType::NEWLINE) {
 // //             advance();
 // //         }

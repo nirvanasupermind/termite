@@ -57,6 +57,18 @@ namespace anthill {
       }
    }
 
+   void Generator::collapse_ax_to_trit() {
+      asm_stream << "cst %ax,$0\n";
+      //       asm_stream << "cmp %ax,$0\n";
+      // asm_stream << "mov $1,%ax\n";
+      // int label = alloc_label();
+      // asm_stream << "jg _L" + std::to_string(label) + "\n";
+      // asm_stream << "mov $0,%ax\n";
+      // asm_stream << "je _L" + std::to_string(label) + "\n";
+      // asm_stream << "mov $-1,%ax\n";
+      // asm_stream << "_L" + std::to_string(label) + ":\n";
+   }
+
    std::shared_ptr<StaticType> Generator::visit(const std::shared_ptr<Node>& node, const std::shared_ptr<SymbolTable>& symbol_table, bool no_gen) {
       switch (node->get_type()) {
       case NodeType::CHAR:
@@ -114,40 +126,38 @@ namespace anthill {
    }
 
    std::shared_ptr<StaticType> Generator::visit_num_node(const std::shared_ptr<NumNode>& node, const std::shared_ptr<SymbolTable>& symbol_table) {
-    size_t e_pos = node->tok.val.find_first_of("eE");
+      size_t e_pos = node->tok.val.find_first_of("eE");
 
       if (node->tok.val.find('.') != std::string::npos || e_pos != std::string::npos) {
          // FLOATING POINT CODE
          double exponent;
          double significand;
 
-            if (e_pos != std::string::npos) {
-               // Scientific notation code
+         if (e_pos != std::string::npos) {
+            // Scientific notation code
 
-               std::cout << "DBG127 " << e_pos << '\n';
-               std::cout << "DBG128 " << node->tok.val << '\n';
-
-               double decimal_significand = std::abs(std::atof(node->tok.val.substr(0, e_pos).c_str()));
-               int decimal_exponent = std::atoi(node->tok.val.substr(e_pos + 1).c_str());
-               double log10_val = decimal_exponent + std::log10(decimal_significand);
-               double log3_val = log10_val * (std::log(10.0) / std::log(3.0));
-               exponent = std::floor(log3_val);
-               significand = std::pow(3.0, log3_val - exponent);
-               if(node->tok.val.at(0) == '-') {
-                  significand = -significand;
-               }
-      } else {
-         // Normal float literal (not scientific)
-         double double_val = std::stod(node->tok.val);
-
-         exponent = std::floor(std::log(double_val) / std::log(3.0));
-         significand = double_val / std::pow(3.0, exponent);
-
-         if (double_val == 0.0) {
-            exponent = 0.0;
-            significand = 0.0;
+            double decimal_significand = std::abs(std::atof(node->tok.val.substr(0, e_pos).c_str()));
+            int decimal_exponent = std::atoi(node->tok.val.substr(e_pos + 1).c_str());
+            double log10_val = decimal_exponent + std::log10(decimal_significand);
+            double log3_val = log10_val * (std::log(10.0) / std::log(3.0));
+            exponent = std::floor(log3_val);
+            significand = std::pow(3.0, log3_val - exponent);
+            if (node->tok.val.at(0) == '-') {
+               significand = -significand;
+            }
          }
-      }
+         else {
+            // Normal float literal (not scientific)
+            double double_val = std::stod(node->tok.val);
+
+            exponent = std::floor(std::log(double_val) / std::log(3.0));
+            significand = double_val / std::pow(3.0, exponent);
+
+            if (double_val == 0.0) {
+               exponent = 0.0;
+               significand = 0.0;
+            }
+         }
          std::string addr = "$" + alloc_addr(std::make_shared<NonFuncType>(BasicType::FLOAT), symbol_table, true);
 
          // int packed_float = exponent * 531441 + (int)significand;
@@ -539,7 +549,6 @@ namespace anthill {
          case TokenType::SLASH: {
             asm_stream << "fld %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
-            std::cout << "!!!! DBG487 " << node->left_node->to_str() << ' ' << node->right_node->to_str() << ' ' << temp2->to_str() << '\n';
             if (temp2->to_str() != "float") {
                error(file, node->right_node->line, "cannot perform binary operations on a mix of float and non-float types");
             }
@@ -630,29 +639,12 @@ namespace anthill {
             asm_stream << "_L" + std::to_string(label) + ":\n";
             return std::make_shared<NonFuncType>(BasicType::INT);
          }
-         case TokenType::GTEQ: {
-            asm_stream << "fld %ax\n";
-            std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
-            if (temp2->to_str() != "float") {
-               error(file, node->right_node->line, "cannot perform binary operations on a mix of float and non-float types");
-            }
-            right_type = std::static_pointer_cast<NonFuncType>(temp2);
-            asm_stream << "fld %ax\n";
-            asm_stream << "fcmp\n";
-            asm_stream << "mov $1,%ax\n";
-            int label = alloc_label();
-            asm_stream << "jge _L" + std::to_string(label) + "\n";
-            asm_stream << "mov $-1,%ax\n";
-            asm_stream << "_L" + std::to_string(label) + ":\n";
-            return std::make_shared<NonFuncType>(BasicType::INT);
-         }
          default:
             error(file, node->line, "unsupported binary operator");
          }
          return left_type;
       }
       else {
-         std::cout << "DBG599" << '\n';
          switch (node->op_tok.type) {
          case TokenType::AMPER: {
             asm_stream << "push %ax\n";
@@ -732,33 +724,87 @@ namespace anthill {
             break;
          }
          case TokenType::LOGAND: {
+            int label = alloc_label();
+            asm_stream << "cst $0,%ax\n";
+            asm_stream << "jl _L" + std::to_string(label) + "\n";
             asm_stream << "push %ax\n";
-            std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
+
+            std::shared_ptr<StaticType> temp2 =
+               visit(node->right_node, symbol_table);
+
             if (temp2->is_func()) {
-               error(file, node->right_node->line, "cannot perform binary operations on a function");
+               error(file, node->right_node->line,
+                  "cannot perform binary operations on a function");
             }
+
             if (temp2->to_str() == "float") {
-               error(file, node->right_node->line, "cannot perform binary operations on a mix of float and non-float types");
-            }
-            right_type = std::static_pointer_cast<NonFuncType>(temp2);
-            asm_stream << "pop %cx\n";
-            asm_stream << "and %cx,%ax\n";
-            break;
-         }
-         case TokenType::LOGOR: {
-            asm_stream << "push %ax\n";
-            std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
-            if (temp2->is_func()) {
-               error(file, node->right_node->line, "cannot perform binary operations on a function");
+               error(file, node->right_node->line,
+                  "cannot perform binary operations on a mix of float and non-float types");
             }
 
             right_type = std::static_pointer_cast<NonFuncType>(temp2);
+
+            asm_stream << "cst $0,%ax\n";
+            asm_stream << "pop %cx\n";
+            asm_stream << "and %cx,%ax\n";
+            asm_stream << "_L" + std::to_string(label) + ":\n";
+            break;
+         }
+         case TokenType::LOGOR: {
+            int label = alloc_label();
+            asm_stream << "cst $0,%ax\n";
+            asm_stream << "jg _L" + std::to_string(label) + "\n";
+            asm_stream << "push %ax\n";
+
+            std::shared_ptr<StaticType> temp2 =
+               visit(node->right_node, symbol_table);
+
+            if (temp2->is_func()) {
+               error(file, node->right_node->line,
+                  "cannot perform binary operations on a function");
+            }
+
+            if (temp2->to_str() == "float") {
+               error(file, node->right_node->line,
+                  "cannot perform binary operations on a mix of float and non-float types");
+            }
+
+            right_type = std::static_pointer_cast<NonFuncType>(temp2);
+
+            asm_stream << "cst $0,%ax\n";
             asm_stream << "pop %cx\n";
             asm_stream << "or %cx,%ax\n";
-            return std::make_shared<NonFuncType>(BasicType::INT);
+            asm_stream << "_L" + std::to_string(label) + ":\n";
+            break;
+         }
+         case TokenType::LOGXOR: {
+            int label = alloc_label();
+            asm_stream << "cst $0,%ax\n";
+            asm_stream << "je _L" + std::to_string(label) + "\n";
+            asm_stream << "push %ax\n";
+
+            std::shared_ptr<StaticType> temp2 =
+               visit(node->right_node, symbol_table);
+
+            if (temp2->is_func()) {
+               error(file, node->right_node->line,
+                  "cannot perform binary operations on a function");
+            }
+
+            if (temp2->to_str() == "float") {
+               error(file, node->right_node->line,
+                  "cannot perform binary operations on a mix of float and non-float types");
+            }
+
+            right_type = std::static_pointer_cast<NonFuncType>(temp2);
+
+            asm_stream << "cst $0,%ax\n";
+            asm_stream << "pop %cx\n";
+            asm_stream << "xor %cx,%ax\n";
+            asm_stream << "_L" + std::to_string(label) + ":\n";
+            break;
          }
          case TokenType::PLUS: {
-            ;
             asm_stream << "push %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
             if (temp2->is_func()) {
@@ -777,7 +823,6 @@ namespace anthill {
             break;
          }
          case TokenType::MINUS: {
-            ;
             asm_stream << "push %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
             if (temp2->is_func()) {
@@ -798,7 +843,6 @@ namespace anthill {
             break;
          }
          case TokenType::STAR: {
-            ;
             asm_stream << "push %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
             if (temp2->is_func()) {
@@ -813,7 +857,6 @@ namespace anthill {
             break;
          }
          case TokenType::SLASH: {
-            ;
             asm_stream << "push %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
             if (temp2->is_func()) {
@@ -829,7 +872,6 @@ namespace anthill {
             break;
          }
          case TokenType::MOD: {
-            ;
             asm_stream << "push %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
             if (temp2->is_func()) {
@@ -846,7 +888,6 @@ namespace anthill {
             break;
          }
          case TokenType::EQUAL: {
-            // ;
             asm_stream << "push %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
             if (temp2->is_func()) {
@@ -866,7 +907,6 @@ namespace anthill {
             return std::make_shared<NonFuncType>(BasicType::INT);
          }
          case TokenType::NOTEQ: {
-            // ;
             asm_stream << "push %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
             if (temp2->is_func()) {
@@ -886,7 +926,6 @@ namespace anthill {
             return std::make_shared<NonFuncType>(BasicType::INT);
          }
          case TokenType::LESS: {
-            // ;
             asm_stream << "push %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
             if (temp2->is_func()) {
@@ -906,7 +945,6 @@ namespace anthill {
             return std::make_shared<NonFuncType>(BasicType::INT);
          }
          case TokenType::LTEQ: {
-            // ;
             asm_stream << "push %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
             if (temp2->is_func()) {
@@ -926,7 +964,6 @@ namespace anthill {
             return std::make_shared<NonFuncType>(BasicType::INT);
          }
          case TokenType::GREATER: {
-            // ;
             asm_stream << "push %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
             if (temp2->is_func()) {
@@ -946,7 +983,6 @@ namespace anthill {
             return std::make_shared<NonFuncType>(BasicType::INT);
          }
          case TokenType::GTEQ: {
-            // ;
             asm_stream << "push %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
             if (temp2->is_func()) {
@@ -963,6 +999,29 @@ namespace anthill {
             asm_stream << "jge _L" + std::to_string(label) + "\n";
             asm_stream << "mov $-1,%ax\n";
             asm_stream << "_L" + std::to_string(label) + ":\n";
+            return std::make_shared<NonFuncType>(BasicType::INT);
+         }
+         case TokenType::SPACESHIP: {
+            asm_stream << "push %ax\n";
+            std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
+            if (temp2->is_func()) {
+               error(file, node->right_node->line, "cannot perform binary operations on a function");
+            }
+            if (temp2->to_str() == "float") {
+               error(file, node->right_node->line, "cannot perform binary operations on a mix of float and non-float types");
+            }
+            right_type = std::static_pointer_cast<NonFuncType>(temp2);
+    asm_stream << "pop %cx\n";
+    asm_stream << "cst %ax,%cx\n";
+    asm_stream << "mov %cx,%ax\n";
+
+            // asm_stream << "mov $1,%ax\n";
+            // int label = alloc_label();
+            // asm_stream << "jg _L" + std::to_string(label) + "\n";
+            // asm_stream << "mov $0,%ax\n";
+            // asm_stream << "je _L" + std::to_string(label) + "\n";
+            // asm_stream << "mov $-1,%ax\n";
+            // asm_stream << "_L" + std::to_string(label) + ":\n";
             return std::make_shared<NonFuncType>(BasicType::INT);
          }
          default:
@@ -1089,8 +1148,8 @@ namespace anthill {
       int label = alloc_label();
       int label2 = alloc_label();
       visit(node->cond, symbol_table);
-      asm_stream << "cmp $1, %ax\n";
-      asm_stream << "jne _L" + std::to_string(label) + "\n";
+      asm_stream << "cmp $0, %ax\n";
+      asm_stream << "jle _L" + std::to_string(label) + "\n";
       visit(node->body, symbol_table);
       asm_stream << "jmp _L" + std::to_string(label2) + "\n";
       asm_stream << "_L" + std::to_string(label) + ":\n";
@@ -1109,8 +1168,8 @@ namespace anthill {
       visit(node->body, symbol_table);
       asm_stream << "_L" + std::to_string(label2) + ":\n";
       visit(node->cond, symbol_table);
-      asm_stream << "cmp $1, %ax\n";
-      asm_stream << "je _L" + std::to_string(label) + "\n";
+      asm_stream << "cmp $0, %ax\n";
+      asm_stream << "jg _L" + std::to_string(label) + "\n";
       return std::make_shared<NonFuncType>(NonFuncType(BasicType::VOID));
    }
 
@@ -1124,8 +1183,8 @@ namespace anthill {
       visit(node->update, symbol_table);
       asm_stream << "_L" + std::to_string(label2) + ":\n";
       visit(node->cond, symbol_table);
-      asm_stream << "cmp $1, %ax\n";
-      asm_stream << "je _L" + std::to_string(label) + "\n";
+      asm_stream << "cmp $0, %ax\n";
+      asm_stream << "jg _L" + std::to_string(label) + "\n";
       return std::make_shared<NonFuncType>(NonFuncType(BasicType::VOID));
    }
 

@@ -125,7 +125,7 @@ namespace anthill {
 
     std::shared_ptr<Node> Parser::prefix_expr(const TokenType& terminator) {
         Token tok = current;
-        if (tok.type == TokenType::PLUS || tok.type == TokenType::MINUS || tok.type == TokenType::NOT || tok.type == TokenType::AMPER || tok.type == TokenType::STAR || tok.type == TokenType::SIZEOF) {
+        if (tok.type == TokenType::PLUS || tok.type == TokenType::MINUS || tok.type == TokenType::NOT || tok.type == TokenType::AMPER || tok.type == TokenType::STAR || tok.type == TokenType::SIZEOF || tok.type == TokenType::TILDE) {
             advance();
             return std::make_shared<PrefixNode>(PrefixNode(tok.line, tok, prefix_expr(terminator)));
         }
@@ -157,8 +157,12 @@ namespace anthill {
         return bin_op_expr([this](const TokenType& terminator) { return factor(terminator); }, { TokenType::LSHIFT, TokenType::RSHIFT }, terminator);
     }
 
+    std::shared_ptr<Node> Parser::spaceship_expr(const TokenType& terminator) {
+        return bin_op_expr([this](const TokenType& terminator) { return shift_expr(terminator); }, { TokenType::SPACESHIP }, terminator);
+    }
+    
     std::shared_ptr<Node> Parser::cmp_expr(const TokenType& terminator) {
-        return bin_op_expr([this](const TokenType& terminator) { return shift_expr(terminator); }, { TokenType::LESS, TokenType::LTEQ, TokenType::GREATER, TokenType::GTEQ }, terminator);
+        return bin_op_expr([this](const TokenType& terminator) { return spaceship_expr(terminator); }, { TokenType::LESS, TokenType::LTEQ, TokenType::GREATER, TokenType::GTEQ }, terminator);
     }
 
     std::shared_ptr<Node> Parser::eq_expr(const TokenType& terminator) {
@@ -181,8 +185,12 @@ namespace anthill {
         return bin_op_expr([this](const TokenType& terminator) { return or_expr(terminator); }, { TokenType::LOGAND }, terminator);
     }
 
+    std::shared_ptr<Node> Parser::logxor_expr(const TokenType& terminator) {
+        return bin_op_expr([this](const TokenType& terminator) { return logand_expr(terminator); }, { TokenType::LOGXOR }, terminator);
+    }
+
     std::shared_ptr<Node> Parser::logor_expr(const TokenType& terminator) {
-        return bin_op_expr([this](const TokenType& terminator) { return logand_expr(terminator); }, { TokenType::LOGOR }, terminator);
+        return bin_op_expr([this](const TokenType& terminator) { return logxor_expr(terminator); }, { TokenType::LOGOR }, terminator);
     }
 
     std::shared_ptr<Node> Parser::assign_expr(const TokenType& terminator) {
