@@ -86,7 +86,7 @@ Note 2: Logical/shift operations do not work the same way as normal, because the
 |---------------|--------|----------------------------------|--------------------------------------|------------------------------------|
 |`DD`           |`mov`   |Move                              |`dest` (reg/disp/idx), `src `(imm/reg/disp/idx) |`dest = src`                        |
 |`DC`           |`ldt`   |Load tryte into lower tryte of `%ax`                            |`src `(imm/reg/disp/idx) |`ax = (0 src)`                        |
-|`DB`           |`stt`   |Store lower tryte of `%ax`                           |`src `(imm/reg/disp/idx) |`src = lower tryte of ax`                        |
+|`DB`           |`stt`   |Store lower tryte of `%ax`                           |`dest`(imm/reg/disp/idx) |`dest = lower tryte of ax`                        |
 |`DA`           |`xchg`   |Exchange               |`dest` (reg/disp/idx), `src `(reg/disp/idx)|Swaps values of `dest` and `src`|
 |`D0`           |`push`  |Push word onto stack              |`src` (imm/reg/disp/idx)                   |`sp = sp - 2; [sp] = src`           |
 |`D1`           |`pop`   |Pop word off stack and store it in `dest`  |`dest` (reg/disp/idx)                      |`dest = [sp]; sp = sp + 2`          |
@@ -118,9 +118,9 @@ Note 2: Logical/shift operations do not work the same way as normal, because the
 |`A0`           |`jc`    |Jump if carry                     |`dest` (imm)                          |`ip = dest` if `CF != 0`            |
 |`A1`           |`jnc`   |Jump if not carry                 |`dest` (imm)                          |`ip = dest` if `CF == 0`            |
 |`A2`           |`int`   |Software interrupt                |`vec` (imm)                           |Call the interrupt handler with interrupt vector `vec` (currently this is just simulated by an if-statement in the emulator)|
-|`2A`           |`fld`   |Float load             |`addr` (disp/imm) |`push([addr], [addr + 1] w/ trytes re-interpreted as a float)`                 |
-|`20`           |`fst`   |Float store             |`addr` (disp/imm)|`[addr], [addr + 1] = top()`                 |
-|`21`           |`fstp`   |Float store and pop             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`[addr], [addr + 1] = pop()`                 |
+|`2A`           |`fld`   |Float load             |`addr` (disp/imm) |`push([addr], [addr + 2] w/ trytes re-interpreted as a float)`                 |
+|`20`           |`fst`   |Float store             |`addr` (disp/imm)|`[addr], [addr + 2] = top()`                 |
+|`21`           |`fstp`   |Float store and pop             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`[addr], [addr + 2] = pop()`                 |
 |`22`           |`fadd`   |Float add             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() + pop())`                 |
 |`23`           |`fsub`   |Float subtract             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() - pop())`                 |
 |`24`           |`fmul`   |Float multiply             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() * pop())`                 |

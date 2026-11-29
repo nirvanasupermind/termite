@@ -722,7 +722,9 @@ namespace termite {
                 // std::cout << "dbg647 " << memory.get_word(addr).to_nonary_str();
                 // std::cout << "dbg648 " << memory.get_word(addr + Word::TWO).to_nonary_str();
 
-                st.push(TerFloat(memory.get_word(addr), memory.get_word(addr + Word::TWO)));
+                Word sig = memory.get_word(addr);
+                Word exp(memory.get_word(addr + Word::TWO).get_lo_tryte(),Tryte());
+                st.push(TerFloat(sig, exp));
                 break;
             }
             case INS_FST: {
@@ -734,7 +736,7 @@ namespace termite {
                 Word addr = get_addr_mode(cycles, memory, dest_mode, dest_reg, imm);
 
                 memory.set_word(addr, top.significand);
-                memory.set_word(addr + Word::TWO, top.exponent);
+                memory.set_tryte(addr + Word::TWO, top.exponent.get_lo_tryte());
                 // std::cout << "dbg143 " << regs[REG_SP].to_int32() << '\n';
                 break;
             }
@@ -748,7 +750,7 @@ namespace termite {
                 Word addr = get_addr_mode(cycles, memory, dest_mode, dest_reg, imm2);
 
                 memory.set_word(addr, top.significand);
-                memory.set_word(addr + Word::TWO, top.exponent);
+                memory.set_tryte(addr + Word::TWO, top.exponent.get_lo_tryte());
                 // std::cout << "dbg143 " << regs[REG_SP].to_int32() << '\n';
                 break;
             }

@@ -1,12 +1,8 @@
-#include "anthill/stl/assert.anthill"
+#include "anthill/stl/stdio.anthill"
+#include "anthill/stl/math.anthill"
 
-int f(int x) {
-    int g(int x) {
-        return x * x;
-    }
-    return g(x) + 1;
-}
+
 int main() {
-    puti(f(5)); // 26
+    putf(sqrt(2.0));
     return 0;
 }

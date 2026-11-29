@@ -162,10 +162,13 @@ namespace anthill {
 
          // int packed_float = exponent * 531441 + (int)significand;
 
+         asm_stream << "push %cx\n";
+         asm_stream << "mov " << addr << ",%cx\n";
+         asm_stream << "mov $" << (int)(std::round(significand * 4782969.0)) << ",0(%cx)\n";
+         asm_stream << "mov $" << (int)(std::round(exponent)) << ",%ax\n";
+         asm_stream << "stt 2(%cx)\n";
+         asm_stream << "pop %cx\n";
          asm_stream << "mov " << addr << ",%ax\n";
-         asm_stream << "mov $" << (int)(std::round(significand * 4782969.0)) << ",0(%ax)\n";
-         asm_stream << "mov $" << (int)(std::round(exponent)) << ",2(%ax)\n";
-
          return std::make_shared<NonFuncType>(NonFuncType(BasicType::FLOAT));
       }
       else {

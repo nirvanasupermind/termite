@@ -58,15 +58,13 @@ namespace anthill {
     }
 
     int NonFuncType::size() const {
-        if(basic_type == BasicType::FLOAT && pointer_levels == 0) {
-            return 4;
-        }
         if(basic_type == BasicType::CHAR && pointer_levels == 0) {
             return 1;
+        } else if(basic_type == BasicType::FLOAT && pointer_levels == 0) {
+            return 3;
         } else {
             return 2;
         }
-    
         // return 2;
     }
 
