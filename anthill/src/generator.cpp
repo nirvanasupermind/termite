@@ -125,58 +125,153 @@ namespace anthill {
       return std::make_shared<NonFuncType>(NonFuncType(BasicType::CHAR));
    }
 
-   std::shared_ptr<StaticType> Generator::visit_num_node(const std::shared_ptr<NumNode>& node, const std::shared_ptr<SymbolTable>& symbol_table) {
-      size_t e_pos = node->tok.val.find_first_of("eE");
+   std::shared_ptr<StaticType> Generator::visit_num_node(
+      const std::shared_ptr<NumNode>& node,
+      const std::shared_ptr<SymbolTable>& symbol_table
+   ) {
+      const std::string& val = node->tok.val;
+      size_t e_pos = val.find_first_of("eE");
 
-      if (node->tok.val.find('.') != std::string::npos || e_pos != std::string::npos) {
-         // FLOATING POINT CODE
-         double exponent;
-         double significand;
+      if (val.find('.') != std::string::npos ||
+         e_pos != std::string::npos) {
 
+         double decimal_sig;
+         double decimal_exp = 0.0;
+
+         // Separate decimal significand and exponent
          if (e_pos != std::string::npos) {
-            // Scientific notation code
+            decimal_sig = std::stod(val.substr(0, e_pos));
+            decimal_exp = std::stod(val.substr(e_pos + 1));
+         }
+         else {
+            decimal_sig = std::stod(val);
+         }
 
-            double decimal_significand = std::abs(std::atof(node->tok.val.substr(0, e_pos).c_str()));
-            int decimal_exponent = std::atoi(node->tok.val.substr(e_pos + 1).c_str());
-            double log10_val = decimal_exponent + std::log10(decimal_significand);
-            double log3_val = log10_val * (std::log(10.0) / std::log(3.0));
-            exponent = std::floor(log3_val);
-            significand = std::pow(3.0, log3_val - exponent);
-            if (node->tok.val.at(0) == '-') {
+         int significand = 0;
+         int exponent = 0;
+
+         if (decimal_sig != 0.0) {
+            bool neg = decimal_sig < 0.0;
+
+            // Convert decimal exponent to ternary exponent
+            double log3_val =
+               (decimal_exp + std::log10(std::abs(decimal_sig)))
+               * (std::log(10.0) / std::log(3.0));
+
+            double e = std::floor(log3_val);
+
+            if (e > 3279) {
+               // Overflow to infinity
+               significand = 4782969;
+               exponent = 3280;
+            }
+            else if (e >= -3281) {
+               exponent = (int)e;
+
+               significand = (int)std::round(
+                  std::pow(3.0, log3_val - e)
+                  * 4782969.0
+               );
+
+               // Handle rounding overflow
+               if (significand >= 14348907) {
+                  significand /= 3;
+                  exponent++;
+               }
+
+               if (exponent > 3279) {
+                  significand = 4782969;
+                  exponent = 3280;
+               }
+               else if (exponent < -3280) {
+                  significand = 0;
+                  exponent = 0;
+               }
+            }
+
+            if (neg) {
                significand = -significand;
             }
          }
-         else {
-            // Normal float literal (not scientific)
-            double double_val = std::stod(node->tok.val);
 
-            exponent = std::floor(std::log(double_val) / std::log(3.0));
-            significand = double_val / std::pow(3.0, exponent);
+         std::string addr = alloc_addr(
+            std::make_shared<NonFuncType>(BasicType::FLOAT),
+            symbol_table, true
+         );
 
-            if (double_val == 0.0) {
-               exponent = 0.0;
-               significand = 0.0;
-            }
-         }
-         std::string addr = "$" + alloc_addr(std::make_shared<NonFuncType>(BasicType::FLOAT), symbol_table, true);
+         // Store the 16-trit significand
+         asm_stream << "mov $" << significand
+            << "," << addr << "\n";
 
-         // int packed_float = exponent * 531441 + (int)significand;
+         // Store the 8-trit exponent
+         asm_stream << "ldt $" << exponent << "\n";
+         asm_stream << "stt "
+            << std::stoi(addr) + 2 << "\n";
 
-         asm_stream << "push %cx\n";
-         asm_stream << "mov " << addr << ",%cx\n";
-         asm_stream << "mov $" << (int)(std::round(significand * 4782969.0)) << ",0(%cx)\n";
-         asm_stream << "mov $" << (int)(std::round(exponent)) << ",%ax\n";
-         asm_stream << "stt 2(%cx)\n";
-         asm_stream << "pop %cx\n";
-         asm_stream << "mov " << addr << ",%ax\n";
-         return std::make_shared<NonFuncType>(NonFuncType(BasicType::FLOAT));
+         // Return the address of the float in AX
+         asm_stream << "mov $" << addr << ",%ax\n";
+
+         return std::make_shared<NonFuncType>(BasicType::FLOAT);
       }
       else {
-         // INTEGER CODE
-         asm_stream << "mov $" << std::stoi(node->tok.val) << ",%ax\n";
-         return std::make_shared<NonFuncType>(NonFuncType(BasicType::INT));
+         asm_stream << "mov $" << std::stoi(val) << ",%ax\n";
+
+         return std::make_shared<NonFuncType>(BasicType::INT);
       }
    }
+
+   // std::shared_ptr<StaticType> Generator::visit_num_node(const std::shared_ptr<NumNode>& node, const std::shared_ptr<SymbolTable>& symbol_table) {
+   //    size_t e_pos = node->tok.val.find_first_of("eE");
+
+   //    if (node->tok.val.find('.') != std::string::npos || e_pos != std::string::npos) {
+   //       // FLOATING POINT CODE
+   //       double exponent;
+   //       double significand;
+
+   //       if (e_pos != std::string::npos) {
+   //          // Scientific notation code
+
+   //          double decimal_significand = std::abs(std::atof(node->tok.val.substr(0, e_pos).c_str()));
+   //          int decimal_exponent = std::atoi(node->tok.val.substr(e_pos + 1).c_str());
+   //          double log10_val = decimal_exponent + std::log10(decimal_significand);
+   //          double log3_val = log10_val * (std::log(10.0) / std::log(3.0));
+   //          exponent = std::floor(log3_val);
+   //          significand = std::pow(3.0, log3_val - exponent);
+   //          if (node->tok.val.at(0) == '-') {
+   //             significand = -significand;
+   //          }
+   //       }
+   //       else {
+   //          // Normal float literal (not scientific)
+   //          double double_val = std::stod(node->tok.val);
+
+   //          exponent = std::floor(std::log(double_val) / std::log(3.0));
+   //          significand = double_val / std::pow(3.0, exponent);
+
+   //          if (double_val == 0.0) {
+   //             exponent = 0.0;
+   //             significand = 0.0;
+   //          }
+   //       }
+   //       std::string addr = "$" + alloc_addr(std::make_shared<NonFuncType>(BasicType::FLOAT), symbol_table, true);
+
+   //       // int packed_float = exponent * 531441 + (int)significand;
+
+   //       asm_stream << "push %cx\n";
+   //       asm_stream << "mov " << addr << ",%cx\n";
+   //       asm_stream << "mov $" << (int)(std::round(significand * 4782969.0)) << ",0(%cx)\n";
+   //       asm_stream << "mov $" << (int)(std::round(exponent)) << ",%ax\n";
+   //       asm_stream << "stt 2(%cx)\n";
+   //       asm_stream << "pop %cx\n";
+   //       asm_stream << "mov " << addr << ",%ax\n";
+   //       return std::make_shared<NonFuncType>(NonFuncType(BasicType::FLOAT));
+   //    }
+   //    else {
+   //       // INTEGER CODE
+   //       asm_stream << "mov $" << std::stoi(node->tok.val) << ",%ax\n";
+   //       return std::make_shared<NonFuncType>(NonFuncType(BasicType::INT));
+   //    }
+   // }
 
    std::shared_ptr<StaticType> Generator::visit_str_node(const std::shared_ptr<StrNode>& node, const std::shared_ptr<SymbolTable>& symbol_table) {
       std::string addr;
@@ -1014,9 +1109,9 @@ namespace anthill {
                error(file, node->right_node->line, "cannot perform binary operations on a mix of float and non-float types");
             }
             right_type = std::static_pointer_cast<NonFuncType>(temp2);
-    asm_stream << "pop %cx\n";
-    asm_stream << "cst %ax,%cx\n";
-    asm_stream << "mov %cx,%ax\n";
+            asm_stream << "pop %cx\n";
+            asm_stream << "cst %ax,%cx\n";
+            asm_stream << "mov %cx,%ax\n";
 
             // asm_stream << "mov $1,%ax\n";
             // int label = alloc_label();

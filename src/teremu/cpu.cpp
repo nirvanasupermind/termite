@@ -228,27 +228,22 @@ namespace termite {
                 break;
             }
             case INS_POP: {
-                // std::cout << "dbg158 REG SP: " <<  regs[REG_SP].to_int32() << '\n';
-
                 Word dest_mode = ins.get_trit_range(10, 11);
                 Word dest_reg = ins.get_trit_range(8, 9);
                 Word val_at_sp = memory.get_word(regs[REG_SP]);
-                // std::cout << "dbg163 " <<  regs[REG_SP].to_int32() << '\n';
 
                 if (dest_mode.to_int32() == -3) {
                     regs[dest_reg.to_int32() + 4] = val_at_sp;
-
                 }
                 else if (dest_mode.to_int32() == -2) {
                     memory.set_word(imm, val_at_sp);
                 }
                 else {
-                    Word addr = regs[dest_reg.to_int32()] + imm;
+                    Word addr = regs[dest_reg.to_int32() + 4] + imm;
                     memory.set_word(addr, val_at_sp);
                 }
-                // std::cout << "dbg171 MIDDLE REG SP: " <<  regs[REG_SP].to_int32() << '\n';
+
                 regs[REG_SP] = regs[REG_SP] + Word::TWO;
-                // std::cout << "dbg172 NEW REG SP: " <<  regs[REG_SP].to_int32() << '\n';
                 break;
             }
                         // case INS_POP: {
@@ -723,8 +718,8 @@ namespace termite {
                 // std::cout << "dbg648 " << memory.get_word(addr + Word::TWO).to_nonary_str();
 
                 Word sig = memory.get_word(addr);
-                Word exp(memory.get_word(addr + Word::TWO).get_lo_tryte(),Tryte());
-                st.push(TerFloat(sig, exp));
+                Word exp(memory.get_tryte(addr + Word::TWO), Tryte());
+                st.push(TerFloat(sig, exp, false));
                 break;
             }
             case INS_FST: {
@@ -747,7 +742,7 @@ namespace termite {
 
                 Word dest_mode = ins.get_trit_range(10, 11);
                 Word dest_reg = ins.get_trit_range(8, 9);
-                Word addr = get_addr_mode(cycles, memory, dest_mode, dest_reg, imm2);
+                Word addr = get_addr_mode(cycles, memory, dest_mode, dest_reg, imm);
 
                 memory.set_word(addr, top.significand);
                 memory.set_tryte(addr + Word::TWO, top.exponent.get_lo_tryte());
