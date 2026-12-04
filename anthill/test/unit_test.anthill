@@ -9,44 +9,64 @@ int is_near_equal(float a, float b) {
 int main() {
     puts("test 1: basic integer addition");
     assert(3 + 4 == 7);
+
     puts("test 2: basic integer subtraction");
     assert(3 - 4 == -1);
+
     puts("test 3: basic integer multiplication");
     assert(3 * 4 == 12);
+
     puts("test 4: integer addition and multiplication");
     assert(3 + 4 * 5 == 23);
+
     puts("test 5: integer addition and multiplication with braces");
     assert((3 + 4) * 5 == 35);
+
     puts("test 6: basic integer division");
     assert(14 / 3 == 4);
+
     puts("test 7: integer addition with random large numbers");
     assert(-638 + -324 == -962);
+
     puts("test 8: integer subtraction with random large numbers");
     assert(-2487 - 2783 == -5270);
+
     puts("test 9: integer multiplication with random large numbers");
     assert(-2947 * -3175 == 9356725);
+
     puts("test 10: integer division with + and +");
     assert(3935 / 64 == 61);
+
     puts("test 11: integer division with + and -");
     assert(3935 / -64 == -61);
+
     puts("test 12: integer division with - and +");
     assert(-3935 / 64 == -61);
+
     puts("test 13: integer division with - sand -");
     assert(-3935 / -64 == 61);
+
     puts("test 14: integer modulo with + and +");
     assert(3935 % 64 == 31);
+
     puts("test 15: integer modulo with + and -");
     assert(3935 % -64 == 31);
+
     puts("test 16: integer modulo with - and +");
     assert(-3935 % 64 == -31);
+
     puts("test 17: integer modulo with - and -");
     assert(-3935 % -64 == -31);
+
     puts("test 18: tritwise and");
     assert((28 & 43) == -38);
+
     puts("test 19: tritwise or");
     assert((28 | 43) == 109);
+    
     puts("test 20: tritwise xor");
     assert((28 ^ 43) == 26);
+
     puts("test 21: ternary AND truth table");
     assert((-1 & -1) == -1);
     assert((-1 &  0) == -1);
@@ -54,6 +74,7 @@ int main() {
     assert(( 0 &  0) ==  0);
     assert(( 0 &  1) ==  0);
     assert(( 1 &  1) ==  1);
+
     puts("test 22: ternary OR truth table");
     assert((-1 | -1) == -1);
     assert((-1 |  0) ==  0);
@@ -61,6 +82,7 @@ int main() {
     assert(( 0 |  0) ==  0);
     assert(( 0 |  1) ==  1);
     assert(( 1 |  1) ==  1);
+
     puts("test 23: ternary XOR truth table");
     assert((-1 ^ -1) == -1);
     assert((-1 ^  0) ==  0);
@@ -68,12 +90,13 @@ int main() {
     assert(( 0 ^  0) ==  0);
     assert(( 0 ^  1) ==  0);
     assert(( 1 ^  1) == -1);
+
     puts("test 24: logical NOT");
     assert((!(-1)) == 1);
     assert((!0) == 0);
     assert((!1) == -1);
-    puts("test 25: logical AND");
 
+    puts("test 25: logical AND");
     assert((-1 && -1) == -1);
     assert((-1 &&  0) == -1);
     assert((-1 &&  1) == -1);
@@ -118,7 +141,6 @@ int main() {
 
 
     puts("test 27: logical XOR");
-
     assert((-1 ^^ -1) == -1);
     assert((-1 ^^  0) ==  0);
     assert((-1 ^^  1) ==  1);
@@ -139,35 +161,45 @@ int main() {
     assert(( 42 ^^   0) ==  0);
     assert((  0 ^^ -17) ==  0);
 
-    puts("test 28: less than");
+    puts("test 28: equality");
+    assert(62 == 62);
+
+    puts("test 29: inequality");
+    assert(62 != 10);
+
+    puts("test 30: less than");
     assert((62 < 10) == -1);
     assert((-62 < 10) == 1);
     assert((62 < -10) == -1);
     assert((-62 < -10) == 1);
     assert((62 < 62) == -1);
     assert((-62 < -62) == -1);
-    puts("test 29: less than or equal");
+
+    puts("test 31: less than or equal");
     assert((62 <= 10) == -1);
     assert((-62 <= 10) == 1);
     assert((62 <= -10) == -1);
     assert((-62 <= -10) == 1);
     assert((62 <= 62) == 1);
     assert((-62 <= -62) == 1);
-    puts("test 30: greater than");
+
+    puts("test 32: greater than");
     assert((62 > 10) == 1);
     assert((-62 > 10) == -1);
     assert((62 > -10) == 1);
     assert((-62 > -10) == -1);
     assert((62 > 62) == -1);
     assert((-62 > -62) == -1);
-    puts("test 31: greater than or equal");
+
+    puts("test 33: greater than or equal");
     assert((62 >= 10) == 1);
     assert((-62 >= 10) == -1);
     assert((62 >= -10) == 1);
     assert((-62 >= -10) == -1);
     assert((62 >= 62) == 1);
     assert((-62 >= -62) == 1);
-    puts("test 32: spaceship operator");
+
+    puts("test 34: spaceship operator");
     assert((62 <=> 10) == 1);
     assert((-62 <=> 10) == -1);
     assert((62 <=> -10) == 1);
@@ -175,7 +207,7 @@ int main() {
     assert((62 <=> 62) == 0);
     assert((-62 <=> -62) == 0);
 
-    puts("test 33: testing is_near_equal helper function ");
+    puts("test 35: testing is_near_equal helper function ");
     assert(is_near_equal(3.0, 3.0));
     assert(!is_near_equal(3.0, 4.0));
     assert(is_near_equal(3.0, 3.0 + (IS_NEAR_EQUAL_TOL / 2.0)));
@@ -183,17 +215,71 @@ int main() {
     assert(!is_near_equal(3.0, 3.0 + (IS_NEAR_EQUAL_TOL * 2.0)));
     assert(!is_near_equal(3.0, 3.0 - (IS_NEAR_EQUAL_TOL * 2.0)));
 
-    puts("test 34: basic float addition");
+    puts("test 36: basic float addition");
     assert(is_near_equal(-91.78 + -40.29, -132.07));
 
-    puts("test 35: basic float subtraction");
+    puts("test 37: basic float subtraction");
     assert(is_near_equal(46.09 - -12.85, 58.94));
 
-    puts("test 36: basic float multiplication");
+    puts("test 38: basic float multiplication");
     assert(is_near_equal(8.73 * -70.1, -611.973));
 
-    puts("test 37: basic float division");
+    puts("test 39: basic float division");
     assert(is_near_equal(9.13 / 61.71, 0.14795008912655971));
+
+    puts("test 40: float equality");
+    assert(62.0 == 62.0);
+
+    puts("test 41: float inequality");
+    assert(62.0 != 10.0);
+    assert(NAN != NAN);
+
+    puts("test 42: float less than");
+    assert((62.0 < 10.0) == -1);
+    assert((-62.0 < 10.0) == 1);
+    assert((62.0 < -10.0) == -1);
+    assert((-62.0 < -10.0) == 1);
+    assert((62.0 < 62.0) == -1);
+    assert((-62.0 < -62.0) == -1);
+
+    puts("test 43: float less than or equal");
+    assert((62.0 <= 10.0) == -1);
+    assert((-62.0 <= 10.0) == 1);
+    assert((62.0 <= -10.0) == -1);
+    assert((-62.0 <= -10.0) == 1);
+    assert((62.0 <= 62.0) == 1);
+    assert((-62.0 <= -62.0) == 1);
+
+    puts("test 44: float greater than");
+    assert((62.0 > 10.0) == 1);
+    assert((-62.0 > 10.0) == -1);
+    assert((62.0 > -10.0) == 1);
+    assert((-62.0 > -10.0) == -1);
+    assert((62.0 > 62.0) == -1);
+    assert((-62.0 > -62.0) == -1);
+
+    puts("test 45: float greater than or equal");
+    assert((62.0 >= 10.0) == 1);
+    assert((-62.0 >= 10.0) == -1);
+    assert((62.0 >= -10.0) == 1);
+    assert((-62.0 >= -10.0) == -1);
+    assert((62.0 >= 62.0) == 1);
+    assert((-62.0 >= -62.0) == 1);
+
+    puts("test 46: float spaceship operator");
+    assert((62.0 <=> 10.0) == 1);
+    assert((-62.0 <=> 10.0) == -1);
+    assert((62.0 <=> -10.0) == 1);
+    assert((-62.0 <=> -10.0) == -1);
+    assert((62.0 <=> 62.0) == 0);
+    assert((-62.0 <=> -62.0) == 0);
+
+    puts("test 47: math constants");
+    assert(is_near_equal(M_PI, 3.141592653589793));
+    assert(is_near_equal(M_E, 2.718281828459045));
+    assert(is_near_equal(M_PI_2, 1.5707963267948966));
+    assert(is_near_equal(M_SQRT2, 1.4142135623730951));
+    assert(is_near_equal(INFINITY, 1.0/0.0));
 
     return 0;
 }

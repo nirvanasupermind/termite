@@ -133,9 +133,9 @@ Note 2: Logical/shift operations do not work the same way as normal, because the
 |`32`           |`fexp`   |Float exponent (base e)            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(exp(pop())`                 |
 |`33`           |`flog`   |Float logarithm (base e)            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(log(pop())`                |
 |`34`           |`fabs`   |Float absolute value            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(abs(pop())`                 |
-|`4D`           |`ffloor`   |Float floor            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(floor(pop())`                 |
-|`4C`           |`fcmp`   |Float compare            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`set-flags(pop() - pop())`|
-|`4B`           |`fcst`   |Float compare and store sign flag in `%ax`           |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`set-flags(dest - src); ax = SF` |
+|`4D`           |`ffloor`   |Float floor            |None (reg/disp/idx)|`push(floor(pop())`                 |
+|`4C`           |`fcmp`   |Float compare            |None)|`set-flags(pop() - pop())`|
+|`4B`           |`fcst`   |Float compare and store sign flag in `%ax`           |`None`|`set-flags(pop() - pop()); ax = SF` |
 |`4A`           |`fild`   |Float integer load           |`addr` (imm/reg/disp/idx) | `push(float([addr]))` |
 |`40`           |`fist`   |Float integer store           |`addr` (imm/reg/disp/idx) | `[addr] = int(top())` |
 |`41`           |`fistp`   |Float integer store and pop           |`addr` (imm/reg/disp/idx) | `[addr] = int(pop())` |

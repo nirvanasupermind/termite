@@ -606,6 +606,13 @@ namespace anthill {
       //    error(file, node->right_node->line, "cannot perform binary operations on a void pointer");
       // }
 
+      std::cerr << "Operator: " << node->op_tok.val
+         << "\nActual token type: "
+         << static_cast<int>(node->op_tok.type)
+         << "\nExpected spaceship type: "
+         << static_cast<int>(TokenType::SPACESHIP)
+         << "\n";
+
       if (left_type->to_str() == "float") {
          switch (node->op_tok.type) {
          case TokenType::PLUS: {
@@ -696,15 +703,31 @@ namespace anthill {
             right_type = std::static_pointer_cast<NonFuncType>(temp2);
             asm_stream << "fld %ax\n";
             asm_stream << "fcmp\n";
-            int true_label = alloc_label();
-            int end_label = alloc_label();
-            asm_stream << "jl _L" + std::to_string(true_label) + "\n";
             asm_stream << "mov $1,%ax\n";
-            asm_stream << "_L" + std::to_string(true_label) + ":\n";
+            int label = alloc_label();
+            asm_stream << "jl _L" + std::to_string(label) + "\n";
             asm_stream << "mov $-1,%ax\n";
-            asm_stream << "_L" + std::to_string(end_label) + ":\n";
+            asm_stream << "_L" + std::to_string(label) + ":\n";
             return std::make_shared<NonFuncType>(BasicType::INT);
          }
+                             // case TokenType::LESS: {
+                             //    asm_stream << "fld %ax\n";
+                             //    std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
+                             //    if (temp2->to_str() != "float") {
+                             //       error(file, node->right_node->line, "cannot perform binary operations on a mix of float and non-float types");
+                             //    }
+                             //    right_type = std::static_pointer_cast<NonFuncType>(temp2);
+                             //    asm_stream << "fld %ax\n";
+                             //    asm_stream << "fcmp\n";
+                             //    int true_label = alloc_label();
+                             //    int end_label = alloc_label();
+                             //    asm_stream << "jl _L" + std::to_string(true_label) + "\n";
+                             //    asm_stream << "mov $1,%ax\n";
+                             //    asm_stream << "_L" + std::to_string(true_label) + ":\n";
+                             //    asm_stream << "mov $-1,%ax\n";
+                             //    asm_stream << "_L" + std::to_string(end_label) + ":\n";
+                             //    return std::make_shared<NonFuncType>(BasicType::INT);
+                             // }
          case TokenType::LTEQ: {
             asm_stream << "fld %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
@@ -735,6 +758,47 @@ namespace anthill {
             asm_stream << "jg _L" + std::to_string(label) + "\n";
             asm_stream << "mov $-1,%ax\n";
             asm_stream << "_L" + std::to_string(label) + ":\n";
+            return std::make_shared<NonFuncType>(BasicType::INT);
+         }
+         case TokenType::GTEQ: {
+            asm_stream << "fld %ax\n";
+            std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
+            if (temp2->to_str() != "float") {
+               error(file, node->right_node->line, "cannot perform binary operations on a mix of float and non-float types");
+            }
+            right_type = std::static_pointer_cast<NonFuncType>(temp2);
+            asm_stream << "fld %ax\n";
+            asm_stream << "fcmp\n";
+            asm_stream << "mov $1,%ax\n";
+            int label = alloc_label();
+            asm_stream << "jge _L" + std::to_string(label) + "\n";
+            asm_stream << "mov $-1,%ax\n";
+            asm_stream << "_L" + std::to_string(label) + ":\n";
+            return std::make_shared<NonFuncType>(BasicType::INT);
+         }
+
+         case TokenType::SPACESHIP: {
+            std::cerr << "Entered float spaceship case\n";
+
+            asm_stream << "fld %ax\n";
+
+            std::shared_ptr<StaticType> temp2 =
+               visit(node->right_node, symbol_table);
+
+            if (temp2->is_func()) {
+               error(file, node->right_node->line,
+                  "cannot perform binary operations on a function");
+            }
+
+            if (temp2->to_str() != "float") {
+               error(file, node->right_node->line,
+                  "cannot perform binary operations on a mix of float and non-float types");
+            }
+
+            right_type = std::static_pointer_cast<NonFuncType>(temp2);
+            asm_stream << "fld %ax\n";
+            asm_stream << "fcst %ax\n";
+
             return std::make_shared<NonFuncType>(BasicType::INT);
          }
          default:
