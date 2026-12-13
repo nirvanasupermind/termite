@@ -894,6 +894,12 @@ namespace termite {
                 TerFloat a = st.top();
                 st.pop();
 
+                if(a.is_nan() || b.is_nan()) {
+                    flags.set_bct_trit(2, 2);
+                } else {
+                    flags.set_bct_trit(2, 0);
+                }
+                
                 Word result;
 
                 if (a < b) {

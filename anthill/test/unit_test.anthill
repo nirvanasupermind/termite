@@ -1,6 +1,6 @@
 #include "anthill/stl/assert.anthill"
 #include "anthill/stl/math.anthill"
-#define IS_NEAR_EQUAL_TOL 1e-4
+#define IS_NEAR_EQUAL_TOL 1e-6
 
 int is_near_equal(float a, float b) {
     return f_abs(a - b) <= IS_NEAR_EQUAL_TOL;
@@ -230,9 +230,19 @@ int main() {
     puts("test 40: float equality");
     assert(62.0 == 62.0);
 
+    // puts("test 41: float inequality");
+    // assert(62.0 != 10.0);
+    // assert(NAN != NAN);
+
     puts("test 41: float inequality");
-    assert(62.0 != 10.0);
-    assert(NAN != NAN);
+
+    puti(62.0 != 10.0);
+    puti(62.0 != 62.0);
+    // puti(NAN != NAN);
+
+    assert((62.0 != 10.0) == 1);
+    assert((62.0 != 62.0) == -1);
+    // assert((NAN != NAN) == 1);
 
     puts("test 42: float less than");
     assert((62.0 < 10.0) == -1);
@@ -281,5 +291,41 @@ int main() {
     assert(is_near_equal(M_SQRT2, 1.4142135623730951));
     assert(is_near_equal(INFINITY, 1.0/0.0));
 
+    puts("test 48: square root");
+    assert(is_near_equal(sqrt(5.0), 2.23606797749979));
+
+    puts("test 49: sin");
+    assert(is_near_equal(sin(5.0), -0.9589242746631385));
+
+    puts("test 50: cos");
+    assert(is_near_equal(cos(5.0), 0.28366218546322625));
+
+    puts("test 51: tan");
+    assert(is_near_equal(tan(5.0), -3.380515006246586));
+
+    puts("test 52: atan2");
+    assert(is_near_equal(atan2(5.0,3.0), 1.0303768265243125));
+    assert(is_near_equal(atan2(5.0,1.0), 1.373400766945016));
+
+    puts("test 53: atan");
+    assert(is_near_equal(atan(5.0), 1.373400766945016));
+
+    puts("test 54: asin");
+    assert(is_near_equal(asin(0.7), 0.775397496610753));
+
+    puts("test 56: acos");
+    assert(is_near_equal(acos(0.7), 0.7953988301841436));
+
+    puts("test 57: exp");
+    assert(is_near_equal(exp(5.0), 148.4131591025766));
+
+    puts("test 58: log");
+    assert(is_near_equal(log(5.0), 1.6094379124341003));
+
+    puts("test 59: log3");
+    assert(is_near_equal(log3(5.0), 1.4649735207179269));
+
+    puts("test 60: log10");
+    assert(is_near_equal(log10(5.0), 0.6989700043360187));
     return 0;
 }

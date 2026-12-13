@@ -50,6 +50,7 @@ There is also the special `flags` register for holding CPU flags which is 16 tri
 
 * Trit 0 = CF (Carry flag):  Set if there is a leftover carry/borrow which there isn't room for after an addition, subtraction, or compare instruction.
 * Trit 1 = SF (Sign flag): Set to -1 if the result of an operation is negative, 0 if it is 0, and 1 if it is positive.
+* Trit 2 = UF (Unordered flag): Set to -1 if the result of a floating-pont comparison is not NaN, 1 if it is NaN
 
 The other trits are currently unused. The `flags` register can only be get/set through the `pushf`and `popf` instructions.
 

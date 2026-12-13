@@ -624,6 +624,12 @@ namespace anthill {
             right_type = std::static_pointer_cast<NonFuncType>(temp2);
             asm_stream << "fld %ax\n";
             asm_stream << "fadd\n";
+            std::string result_addr = alloc_addr(
+               std::make_shared<NonFuncType>(BasicType::FLOAT),
+               symbol_table, true
+            );
+
+            asm_stream << "mov $" << result_addr << ",%ax\n";
             asm_stream << "fstp %ax\n";
             return std::make_shared<NonFuncType>(BasicType::FLOAT);
          }
@@ -636,6 +642,12 @@ namespace anthill {
             right_type = std::static_pointer_cast<NonFuncType>(temp2);
             asm_stream << "fld %ax\n";
             asm_stream << "fsub\n";
+            std::string result_addr = alloc_addr(
+               std::make_shared<NonFuncType>(BasicType::FLOAT),
+               symbol_table, true
+            );
+
+            asm_stream << "mov $" << result_addr << ",%ax\n";
             asm_stream << "fstp %ax\n";
             return std::make_shared<NonFuncType>(BasicType::FLOAT);
          }
@@ -648,6 +660,12 @@ namespace anthill {
             right_type = std::static_pointer_cast<NonFuncType>(temp2);
             asm_stream << "fld %ax\n";
             asm_stream << "fmul\n";
+            std::string result_addr = alloc_addr(
+               std::make_shared<NonFuncType>(BasicType::FLOAT),
+               symbol_table, true
+            );
+
+            asm_stream << "mov $" << result_addr << ",%ax\n";
             asm_stream << "fstp %ax\n";
             return std::make_shared<NonFuncType>(BasicType::FLOAT);
          }
@@ -660,6 +678,12 @@ namespace anthill {
             right_type = std::static_pointer_cast<NonFuncType>(temp2);
             asm_stream << "fld %ax\n";
             asm_stream << "fdiv\n";
+            std::string result_addr = alloc_addr(
+               std::make_shared<NonFuncType>(BasicType::FLOAT),
+               symbol_table, true
+            );
+
+            asm_stream << "mov $" << result_addr << ",%ax\n";
             asm_stream << "fstp %ax\n";
             return std::make_shared<NonFuncType>(BasicType::FLOAT);
          }
@@ -688,6 +712,7 @@ namespace anthill {
             right_type = std::static_pointer_cast<NonFuncType>(temp2);
             asm_stream << "fld %ax\n";
             asm_stream << "fcmp\n";
+            asm_stream << "mov $1,%ax\n";
             int label = alloc_label();
             asm_stream << "jne _L" + std::to_string(label) + "\n";
             asm_stream << "mov $-1,%ax\n";
@@ -737,6 +762,7 @@ namespace anthill {
             right_type = std::static_pointer_cast<NonFuncType>(temp2);
             asm_stream << "fld %ax\n";
             asm_stream << "fcmp\n";
+            asm_stream << "jle _L" + std::to_string(label) + "\n";
             asm_stream << "mov $1,%ax\n";
             int label = alloc_label();
             asm_stream << "jle _L" + std::to_string(label) + "\n";
