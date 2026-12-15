@@ -6,29 +6,36 @@
 #define NAN (0.0/0.0)
 
 float sqrt(float a) {
-    a;
+    float result = a + 0.0;
+    result;
     __asm__("fld %ax\nfsqrt\nfstp %ax\n");
 }
 
 float sin(float a) {
-    a;
+    float result = a + 0.0;
+    result;
     __asm__("fld %ax\nfsin\nfstp %ax\n");
 }
 
 float cos(float a) {
-    a;
+    float result = a + 0.0;
+    result;
     __asm__("fld %ax\nfcos\nfstp %ax\n");
 }
 
 float tan(float a) {
-    a;
+    float result = a + 0.0;
+    result;
     __asm__("fld %ax\nftan\nfstp %ax\n");
 }
 
 float atan2(float a, float b) {
+    float result = b + 0.0;
+
     a;
     __asm__("fld %ax\n");
-    b;
+
+    result;
     __asm__("fld %ax\n");
     __asm__("fatan\nfstp %ax\n");
 }
@@ -46,12 +53,14 @@ float acos(float a) {
 }
 
 float exp(float a) {
-    a;
+    float result = a + 0.0;
+    result;
     __asm__("fld %ax\nfexp\nfstp %ax\n");
 }
 
 float log(float a) {
-    a;
+    float result = a + 0.0;
+    result;
     __asm__("fld %ax\nflog\nfstp %ax\n");
 }
 
@@ -68,7 +77,8 @@ float pow(float a, float b) {
 }
 
 float floor(float a) {
-    a;
+    float result = a + 0.0;
+    result;
     __asm__("fld %ax\nffloor\nfstp %ax\n");
 }
 

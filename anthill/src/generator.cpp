@@ -470,11 +470,11 @@ namespace anthill {
 
             check_type(func_type->arg_types.at(i), arg_type, arg->line, "function argument");
 
-
-            asm_stream << "mov %ax,%" << arg_regs[i] << '\n';
-            // if (arg_type->to_str() != "char" && func_type->arg_types.at(i)->to_str() == "char") {
-            //    asm_stream << "and %" << arg_regs[i] << "," << func_type->arg_types.at(i) << '\n';
-            // }
+            asm_stream << "push %ax\n";
+         }
+         for (int j = static_cast<int>(node->args.size()) - 1; j >= 0; j--) {
+            // Pop arguments into their registers in reverse order
+            asm_stream << "pop %" << arg_regs[j] << '\n';
          }
          asm_stream << "call " << func_name << '\n';
          return func_type->return_type;

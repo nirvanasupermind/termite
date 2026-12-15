@@ -311,6 +311,10 @@ int main() {
     assert(is_near_equal(atan(5.0), 1.373400766945016));
 
     puts("test 54: asin");
+    putf(sqrt(1.0-0.7*0.7));
+    putc('\n');
+    putf(asin(0.7));
+    putc('\n');
     assert(is_near_equal(asin(0.7), 0.775397496610753));
 
     puts("test 56: acos");
