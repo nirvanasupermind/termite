@@ -315,6 +315,10 @@ int main() {
     putc('\n');
     putf(asin(0.7));
     putc('\n');
+    putf(atan2(0.7,0.714143));
+    putc('\n');
+    putf(atan2(0.7,sqrt(1.0-0.7*0.7)));
+    putc('\n');
     assert(is_near_equal(asin(0.7), 0.775397496610753));
 
     puts("test 56: acos");
