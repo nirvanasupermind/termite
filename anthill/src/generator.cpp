@@ -762,13 +762,11 @@ namespace anthill {
             right_type = std::static_pointer_cast<NonFuncType>(temp2);
             asm_stream << "fld %ax\n";
             asm_stream << "fcmp\n";
-            asm_stream << "jle _L" + std::to_string(label) + "\n";
             asm_stream << "mov $1,%ax\n";
             int label = alloc_label();
             asm_stream << "jle _L" + std::to_string(label) + "\n";
             asm_stream << "mov $-1,%ax\n";
             asm_stream << "_L" + std::to_string(label) + ":\n";
-            return std::make_shared<NonFuncType>(BasicType::INT);
          }
          case TokenType::GREATER: {
             asm_stream << "fld %ax\n";

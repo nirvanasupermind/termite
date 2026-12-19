@@ -1,8 +1,18 @@
 #include "anthill/stl/stdio.anthill"
 #include "anthill/stl/math.anthill"
 
-
 int main() {
-    putf(sqrt(2.0));
+    putf(3.0 - 3.0);
+    putc('\n');
+
+    putf(f_abs(3.0 - 3.0));
+    putc('\n');
+
+    putf(f_abs(2.0 - 3.0));
+    putc('\n');
+
+    puti(f_abs(3.0 - 3.0) == 0.0);
+    puti(f_abs(3.0 - 3.0) <= 1e-6);
+
     return 0;
 }
