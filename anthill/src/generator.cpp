@@ -767,6 +767,7 @@ namespace anthill {
             asm_stream << "jle _L" + std::to_string(label) + "\n";
             asm_stream << "mov $-1,%ax\n";
             asm_stream << "_L" + std::to_string(label) + ":\n";
+            return std::make_shared<NonFuncType>(BasicType::INT);
          }
          case TokenType::GREATER: {
             asm_stream << "fld %ax\n";

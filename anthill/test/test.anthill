@@ -2,17 +2,23 @@
 #include "anthill/stl/math.anthill"
 
 int main() {
-    putf(3.0 - 3.0);
+    putf(exp(0.0));
     putc('\n');
 
-    putf(f_abs(3.0 - 3.0));
+    putf(exp(1.0));
     putc('\n');
 
-    putf(f_abs(2.0 - 3.0));
+    putf(exp(2.0));
     putc('\n');
 
-    puti(f_abs(3.0 - 3.0) == 0.0);
-    puti(f_abs(3.0 - 3.0) <= 1e-6);
+    putf(exp(5.0));
+    putc('\n');
+
+    putf(exp(-1.0));
+    putc('\n');
+
+    putf(f_abs(exp(5.0) - 148.4131591025766));
+    putc('\n');
 
     return 0;
 }

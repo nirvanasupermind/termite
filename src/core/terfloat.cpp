@@ -710,25 +710,69 @@ namespace termite {
             return TerFloat::NAN_;
         }
 
-        if (significand < Word::ZERO) {
-            return operator-().exp().rec();
-        }
-        if (operator>(TerFloat::HALF)) {
-            TerFloat temp = operator/(TerFloat::from_double(2.0)).exp();
-            return temp * temp;
-        }
-        // Taylor serises iteration
-        TerFloat x = *this;
+        static const double LN3 = 1.0986122886681098;
 
-        // Doing new homer style evaluation
+        double x = to_double();
+
+        if (x >= (MAX_FINITE_EXP + 1) * LN3) {
+            return TerFloat::POSITIVE_INFINITY;
+        }
+
+        if (x < MIN_FINITE_EXP * LN3) {
+            return TerFloat::ZERO;
+        }
+
+        int k = (int)std::round(x / LN3);
+
+        TerFloat r = TerFloat::from_double(x - k * LN3);
+
+        // Horner-style Taylor series evaluation
         TerFloat p = TerFloat::from_double(1.0 / 10.0);
 
-        for (int k = 9; k >= 1; --k) {
-            p = TerFloat::ONE + x * p / TerFloat::from_double((double)k);
+        for (int i = 9; i >= 1; --i) {
+            p = TerFloat::ONE + r * p *
+                TerFloat::from_double(1.0 / i);
         }
 
-        return p;
+        return TerFloat(
+            p.significand,
+            p.exponent + Word::from_int32(k)
+        );
     }
+
+    // TerFloat TerFloat::exp() const {
+    //     if (*this == TerFloat::NEGATIVE_INFINITY) {
+    //         return TerFloat::ZERO;
+    //     }
+    //     else if (*this == TerFloat::POSITIVE_INFINITY) {
+    //         return TerFloat::POSITIVE_INFINITY;
+    //     }
+    //     else if (is_nan()) {
+    //         return TerFloat::NAN_;
+    //     }
+
+    //     if (significand < Word::ZERO) {
+    //         return operator-().exp().rec();
+    //     }
+
+    //     if (operator>(TerFloat::ONE)) {
+    //         TerFloat this_floored = floor();
+    //         TerFloat unscaled_result = operator-(this_floored).exp();
+    //         // TODO: eventually have to_word() or something so I don't have to do double conversion
+    //         TerFloat result(unscaled_result.significand, unscaled_result.exponent + Word::from_int32((int)this_floored.to_double()));
+    //     }
+    //     // Taylor serises iteration
+    //     TerFloat x = *this;
+
+    //     // Doing new homer style evaluation
+    //     TerFloat p = TerFloat::from_double(1.0 / 10.0);
+
+    //     for (int k = 9; k >= 1; --k) {
+    //         p = TerFloat::ONE + x * p / TerFloat::from_double((double)k);
+    //     }
+
+    //     return p;
+    // }
 
 
     // TerFloat TerFloat::log() const {
