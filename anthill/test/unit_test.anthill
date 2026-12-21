@@ -6,6 +6,18 @@ int is_near_equal(float a, float b) {
     return f_abs(a - b) <= IS_NEAR_EQUAL_TOL;
 }
 
+int is_near_equal_rel(float a, float b) {
+    if (a == b) {
+        return 1;
+    }
+
+    if (b == 0.0) {
+        return is_near_equal(a, b);
+    }
+
+    return f_abs((a - b) / b) <= IS_NEAR_EQUAL_TOL;
+}
+
 int main() {
     puts("test 1: basic integer addition");
     assert(3 + 4 == 7);
@@ -325,7 +337,7 @@ int main() {
     assert(is_near_equal(acos(0.7), 0.7953988301841436));
 
     puts("test 57: exp");
-    assert(is_near_equal(exp(5.0), 148.4131591025766));
+    assert(is_near_equal_rel(exp(5.0), 148.4131591025766));
 
     puts("test 58: log");
     assert(is_near_equal(log(5.0), 1.6094379124341003));

@@ -211,92 +211,54 @@ namespace termite {
     // }
 
     TerFloat TerFloat::operator*(const TerFloat& other) const {
-        if (is_nan() || other.is_nan()) return TerFloat::NAN_;
-
-        if (*this == TerFloat::ZERO || other == TerFloat::ZERO) {
-            if (is_inf() || other.is_inf()) {
-                return TerFloat::NAN_;
-            }
-            else {
-                return TerFloat::ZERO;
-            }
-        }
-
-        if (is_inf() || other.is_inf()) {
-            bool neg = (significand < Word::ZERO) ^ (other.significand < Word::ZERO);
-            return neg ? TerFloat::NEGATIVE_INFINITY : TerFloat::POSITIVE_INFINITY;
-        }
-
-        auto p = significand.mul32(other.significand);
-
-        Word result_significand =
-            p.second.shl_int8(1) + p.first.shr_int8(15);
-
-        return TerFloat(
-            result_significand,
-            exponent + other.exponent + Word::ONE
-        );
-
-
-        //         std::pair<Word, Word> p =
-        //     significand.mul32(other.significand);
-
-        // Word e = exponent + other.exponent;
-
-        // Word result_significand;
-
-        // // Can hi * 9 safely fit?
-        // if (p.second >= Word::from_int32(-2391484) &&
-        //     p.second <= Word::from_int32(2391484)) {
-
-        //     // P / 3^14
-        //     result_significand =
-        //         p.second.shl_int8(2)
-        //         + p.first.shr_int8(14);
-        // }
-        // else {
-
-        //     // P / 3^15 instead
-        //     result_significand =
-        //         p.second.shl_int8(1)
-        //         + p.first.shr_int8(15);
-
-        //     e = e + Word::ONE;
-        // }
-
-        // return TerFloat(result_significand, e);
-                // std::pair<Word, Word> mul32_res = significand.mul32(other.significand);
-
-                // std::cout << "DBG99" << (significand.to_int32()) << '\n';
-                // std::cout << "DBG100 " << mul32_res.first.to_int32() << ' '  << mul32_res.second.to_int32() << '\n';
-                // Word result_significand = mul32_res.second.shl_int8(2) + mul32_res.first.shr_int8(14);
-                // return TerFloat(result_significand, exponent + other.exponent);
+    if (is_nan() || other.is_nan()) {
+        return TerFloat::NAN_;
     }
 
-    // TerFloat TerFloat::operator*(const TerFloat& other) const {
-    //     if (is_nan() || other.is_nan()) {
-    //         return TerFloat::NAN_;
-    //     }
-    //     else if (*this == TerFloat::POSITIVE_INFINITY) {
-    //         if (other.significand < Word::ZERO) {
-    //             return TerFloat::NEGATIVE_INFINITY;
-    //         }
-    //         else {
-    //             return TerFloat::POSITIVE_INFINITY;
-    //         }
-    //     }
-    //     else if (*this == TerFloat::NEGATIVE_INFINITY) {
-    //         if (other.significand < Word::ZERO) {
-    //             return TerFloat::POSITIVE_INFINITY;
-    //         }
-    //         else {
-    //             return TerFloat::NEGATIVE_INFINITY;
-    //         }
-    //     }
-    //     Word result_sig = significand.mul32(other.significand).second;
-    //     return TerFloat(result_sig, exponent + other.exponent + Word::TWO);
-    // }
+    if (*this == TerFloat::ZERO || other == TerFloat::ZERO) {
+        if (is_inf() || other.is_inf()) {
+            return TerFloat::NAN_;
+        }
+        return TerFloat::ZERO;
+    }
 
+    if (is_inf() || other.is_inf()) {
+        bool neg = (significand < Word::ZERO) ^
+                   (other.significand < Word::ZERO);
+
+        return neg ? TerFloat::NEGATIVE_INFINITY
+                   : TerFloat::POSITIVE_INFINITY;
+    }
+
+    auto p = significand.mul32(other.significand);
+
+    static const Word LIMIT = Word::from_int32(1594323);
+
+    Word e = exponent + other.exponent;
+
+    bool shift15 =
+        p.second > LIMIT ||
+        (p.second == LIMIT && p.first >= Word::ZERO) ||
+        p.second < -LIMIT ||
+        (p.second == -LIMIT && p.first <= Word::ZERO);
+
+    Word result_significand;
+
+    if (shift15) {
+        result_significand =
+            p.second.shl_int8(1) +
+            p.first.shr_int8(15);
+
+        e = e + Word::ONE;
+    }
+    else {
+        result_significand =
+            p.second.shl_int8(2) +
+            p.first.shr_int8(14);
+    }
+
+    return TerFloat(result_significand, e);
+}
 
     void TerFloat::normalize() {
         if (significand == Word::ZERO) {
