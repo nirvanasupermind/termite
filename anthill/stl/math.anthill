@@ -2,6 +2,8 @@
 #define M_E (2.718281828459045)
 #define M_PI_2 (1.5707963267948966)
 #define M_SQRT2 (1.4142135623730951)
+#define M_LN3 (1.0986122886681098)
+#define M_LN10 (2.302585092994046)
 #define INFINITY (1.0/0.0)
 #define NAN (0.0/0.0)
 
@@ -65,15 +67,11 @@ float log(float a) {
 }
 
 float log3(float a) {
-    return log(a) / log(3.0);
+    return log(a) / M_LN3;
 }
 
 float log10(float a) {
-    return log(a) / log(10.0);
-}
-
-float pow(float a, float b) {
-    return exp(b * log(a));
+    return log(a) / M_LN10;
 }
 
 float floor(float a) {
@@ -137,3 +135,28 @@ int isnan(float a) {
     
     return (exponent == 21523360) && !(isinf(a));
 }
+
+
+
+float fmod(float a, float b) {
+    return a - (trunc(a/b)*b);
+}
+
+float pow(float a, float b) {
+    if(a < 0.0) {
+        if(b != floor(b)) {
+            // Fractional exponent, this will be a complex number
+            // so return NAN
+            return NAN;
+        } else {
+            if(fmod(b, 2.0) == 0.0) {
+                return pow(-a, b);
+            } else {            
+                return -pow(-a, b);
+            }
+        }
+    } else {
+        return exp(b * log(a));
+    }
+}
+

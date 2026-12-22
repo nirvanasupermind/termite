@@ -416,8 +416,8 @@ namespace termite {
 
 
     TerFloat TerFloat::operator%(const TerFloat& other) const {
-        return TerFloat::from_double(std::fmod(to_double(), other.to_double()));
-        // return operator-(operator/(other).floor()*other);
+        // return TerFloat::from_double(std::fmod(to_double(), other.to_double()));
+        return operator-(operator/(other).floor()*other);
     }
 
     TerFloat TerFloat::rsqrt() const {

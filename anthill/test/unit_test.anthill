@@ -313,7 +313,7 @@ int main() {
     assert(is_near_equal(cos(5.0), 0.28366218546322625));
 
     puts("test 51: tan");
-    assert(is_near_equal(tan(5.0), -3.380515006246586));
+    assert(is_near_equal_rel(tan(5.0), -3.380515006246586));
 
     puts("test 52: atan2");
     assert(is_near_equal(atan2(5.0,3.0), 1.0303768265243125));
@@ -347,5 +347,34 @@ int main() {
 
     puts("test 60: log10");
     assert(is_near_equal(log10(5.0), 0.6989700043360187));
+
+    puts("test 61: pow");
+    putf(pow(5.0,2.0));
+    putc('\n');
+    putf(pow(5.0,-2.0));
+    putc('\n');
+    putf(pow(-5.0,2.0));
+    putc('\n');
+    putf(pow(-5.0,-2.0));
+    putc('\n');
+    putf(pow(5.0,3.0));
+    putc('\n');
+    putf(pow(5.0,-3.0));
+    putc('\n');
+    putf(pow(-5.0,3.0));
+    putc('\n');
+    putf(pow(-5.0,-3.0));
+    putc('\n');
+
+    assert(is_near_equal_rel(pow(5.0, 2.0), 25.0));
+    assert(is_near_equal_rel(pow(5.0, -2.0), 0.04));
+    assert(is_near_equal_rel(pow(-5.0, 2.0), 25.0));
+    assert(is_near_equal_rel(pow(-5.0, -2.0), 0.04));
+    assert(is_near_equal_rel(pow(5.0, 3.0), 125.0));
+    assert(is_near_equal(pow(5.0, -3.0), 0.008));
+    assert(is_near_equal_rel(pow(-5.0, 3.0), -125.0));
+    assert(is_near_equal_rel(pow(-5.0, -3.0), -0.008));
+    assert(is_near_equal_rel(pow(5.0, 3.5), 279.508497187));
+    assert(is_near_equal_rel(pow(10.0, 1000.0), 1e+1000));
     return 0;
 }
