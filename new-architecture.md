@@ -126,21 +126,22 @@ Note 2: Logical/shift operations do not work the same way as normal, because the
 |`23`           |`fsub`   |Float subtract             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() - pop())`                 |
 |`24`           |`fmul`   |Float multiply             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() * pop())`                 |
 |`3D`           |`fdiv`   |Float divide             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() / pop())`                 |
-|`3C`           |`fsqrt`   |Float square root             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(sqrt(pop())`              |
-|`3B`           |`fsin`   |Float sine             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(sin(pop())`                 |
-|`3A`           |`fcos`   |Float cosine             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(cos(pop())`                |
-|`30`           |`ftan`   |Float tangent             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(tan(pop())`              |
-|`31`           |`fatan`   |Float inverse tangent (2-argument)             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(atan(pop()/pop())`                |
-|`32`           |`fexp`   |Float exponent (base e)            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(exp(pop())`                 |
-|`33`           |`flog`   |Float logarithm (base e)            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(log(pop())`                |
-|`34`           |`fabs`   |Float absolute value            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(abs(pop())`                 |
-|`4D`           |`ffloor`   |Float floor            |None (reg/disp/idx)|`push(floor(pop())`                 |
-|`4C`           |`fcmp`   |Float compare            |None)|`set-flags(pop() - pop())`|
-|`4B`           |`fcst`   |Float compare and store sign flag in `%ax`           |`None`|`set-flags(pop() - pop()); ax = SF` |
-|`4A`           |`fild`   |Float integer load           |`addr` (imm/reg/disp/idx) | `push(float([addr]))` |
-|`40`           |`fist`   |Float integer store           |`addr` (imm/reg/disp/idx) | `[addr] = int(top())` |
-|`41`           |`fistp`   |Float integer store and pop           |`addr` (imm/reg/disp/idx) | `[addr] = int(pop())` |
-|`42`           |`fneg`   |Float negate          | None | `push(-pop())` |
+|`3C`           |`fmod`   |Float modulo             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(pop() / pop())`                 |
+|`3B`           |`fsqrt`   |Float square root             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(sqrt(pop())`              |
+|`3A`           |`fsin`   |Float sine             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(sin(pop())`                 |
+|`30`           |`fcos`   |Float cosine             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(cos(pop())`                |
+|`31`           |`ftan`   |Float tangent             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(tan(pop())`              |
+|`32`           |`fatan`   |Float inverse tangent (2-argument)             |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(atan(pop()/pop())`                |
+|`33`           |`fexp`   |Float exponent (base e)            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(exp(pop())`                 |
+|`34`           |`flog`   |Float logarithm (base e)            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(log(pop())`                |
+|`4D`           |`fabs`   |Float absolute value            |`src` (imm/reg/disp/idx), `dest` (reg/disp/idx)|`push(abs(pop())`                 |
+|`4C`           |`ffloor`   |Float floor            |None (reg/disp/idx)|`push(floor(pop())`                 |
+|`4B`           |`fcmp`   |Float compare            |None)|`set-flags(pop() - pop())`|
+|`4A`           |`fcst`   |Float compare and store sign flag in `%ax`           |`None`|`set-flags(pop() - pop()); ax = SF` |
+|`40`           |`fild`   |Float integer load           |`addr` (imm/reg/disp/idx) | `push(float([addr]))` |
+|`41`           |`fist`   |Float integer store           |`addr` (imm/reg/disp/idx) | `[addr] = int(top())` |
+|`42`           |`fistp`   |Float integer store and pop           |`addr` (imm/reg/disp/idx) | `[addr] = int(pop())` |
+|`43`           |`fneg`   |Float negate          | None | `push(-pop())` |
 
 # Instruction format
 All instructions are 3 words in length. The first word is the main part of the instruction, the other 2 words are used to store single-word constants. In 1-operand instructions, any single-word constant which is required for the operand (if it is in immediate, displacement or indexed addressing mode) will be stored in the second word. In 2-operand instructions, any single-word constant which is required for the first operand will be stored in the second word, and single-word. Some instructions will not require all of the 3 words, in that case the unused words are padded with 0s. Padding out every instruction to 3 words is wasteful, but it makes the CPU much easier to implement by making all the instructions a fixed width, and memory is not much of a concern for this emulator currently so it is like this for now.

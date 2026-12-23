@@ -789,6 +789,16 @@ namespace termite {
                 set_sign_flag_float(cycles, memory, result);
                 break;
             }
+            case INS_FMOD: {
+                TerFloat b = st.top();
+                st.pop();
+                TerFloat a = st.top();
+                st.pop();
+                TerFloat result = a % b;
+                st.push(result);
+                set_sign_flag_float(cycles, memory, result);
+                break;
+            }
             case INS_FSQRT: {
                 TerFloat a = st.top();
                 st.pop();

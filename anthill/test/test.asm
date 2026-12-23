@@ -938,7 +938,7 @@ ret
 mov %bp,%sp
 pop %bp
 ret
-fmod:
+pow:
 push %bp
 mov %sp,%bp
 sub $729,%sp
@@ -948,46 +948,10 @@ mov %si,%ax
 mov %ax,10273
 mov 10270,%ax
 fld %ax
-mov 10270,%ax
-fld %ax
-mov 10273,%ax
-fld %ax
-fdiv
-mov $10276,%ax
-fstp %ax
-push %ax
-pop %di
-call floor
-fld %ax
-mov 10273,%ax
-fld %ax
-fmul
-mov $10279,%ax
-fstp %ax
-fld %ax
-fsub
-mov $10282,%ax
-fstp %ax
-mov %bp,%sp
-pop %bp
-ret
-mov %bp,%sp
-pop %bp
-ret
-pow:
-push %bp
-mov %sp,%bp
-sub $729,%sp
-mov %di,%ax
-mov %ax,10285
-mov %si,%ax
-mov %ax,10288
-mov 10285,%ax
-fld %ax
-mov $0,10291
+mov $0,10276
 ldt $0
-stt 10293
-mov $10291,%ax
+stt 10278
+mov $10276,%ax
 fld %ax
 fcmp
 mov $1,%ax
@@ -996,9 +960,9 @@ mov $-1,%ax
 _L28:
 cmp $0, %ax
 jle _L26
-mov 10288,%ax
+mov 10273,%ax
 fld %ax
-mov 10288,%ax
+mov 10273,%ax
 push %ax
 pop %di
 call floor
@@ -1010,39 +974,39 @@ mov $-1,%ax
 _L31:
 cmp $0, %ax
 jle _L29
-mov $0,10294
+mov $0,10279
 ldt $0
-stt 10296
-mov $10294,%ax
+stt 10281
+mov $10279,%ax
 fld %ax
-mov $0,10297
+mov $0,10282
 ldt $0
-stt 10299
-mov $10297,%ax
+stt 10284
+mov $10282,%ax
 fld %ax
 fdiv
-mov $10300,%ax
+mov $10285,%ax
 fstp %ax
 mov %bp,%sp
 pop %bp
 ret
 jmp _L30
 _L29:
-mov 10288,%ax
-push %ax
-mov $9565938,10303
-ldt $0
-stt 10305
-mov $10303,%ax
-push %ax
-pop %si
-pop %di
-call fmod
+mov 10273,%ax
 fld %ax
-mov $4782969,10306
+mov $9565938,10288
 ldt $0
-stt 10308
-mov $10306,%ax
+stt 10290
+mov $10288,%ax
+fld %ax
+fmod
+mov $10291,%ax
+fstp %ax
+fld %ax
+mov $0,10294
+ldt $0
+stt 10296
+mov $10294,%ax
 fld %ax
 fcmp
 mov $1,%ax
@@ -1051,34 +1015,34 @@ mov $-1,%ax
 _L34:
 cmp $0, %ax
 jle _L32
-mov 10285,%ax
+mov 10270,%ax
 fld %ax
 fneg
 fstp %ax
 push %ax
-mov 10288,%ax
+mov 10273,%ax
 push %ax
 pop %si
 pop %di
 call pow
-fld %ax
-fneg
-fstp %ax
 mov %bp,%sp
 pop %bp
 ret
 jmp _L33
 _L32:
-mov 10285,%ax
+mov 10270,%ax
 fld %ax
 fneg
 fstp %ax
 push %ax
-mov 10288,%ax
+mov 10273,%ax
 push %ax
 pop %si
 pop %di
 call pow
+fld %ax
+fneg
+fstp %ax
 mov %bp,%sp
 pop %bp
 ret
@@ -1086,15 +1050,15 @@ _L33:
 _L30:
 jmp _L27
 _L26:
-mov 10288,%ax
+mov 10273,%ax
 fld %ax
-mov 10285,%ax
+mov 10270,%ax
 push %ax
 pop %di
 call log
 fld %ax
 fmul
-mov $10309,%ax
+mov $10297,%ax
 fstp %ax
 push %ax
 pop %di
@@ -1110,22 +1074,19 @@ main:
 push %bp
 mov %sp,%bp
 sub $729,%sp
-mov $4782969,10312
-ldt $2
-stt 10314
-mov $10312,%ax
+mov $8325909,10300
+ldt $3
+stt 10302
+mov $10300,%ax
 fld %ax
-fneg
+mov $11160261,10303
+ldt $1
+stt 10305
+mov $10303,%ax
+fld %ax
+fmod
+mov $10306,%ax
 fstp %ax
-push %ax
-mov $9565938,10315
-ldt $0
-stt 10317
-mov $10315,%ax
-push %ax
-pop %si
-pop %di
-call fmod
 push %ax
 pop %di
 call putf

@@ -687,6 +687,25 @@ namespace anthill {
             asm_stream << "fstp %ax\n";
             return std::make_shared<NonFuncType>(BasicType::FLOAT);
          }
+         case TokenType::MOD: {
+            asm_stream << "fld %ax\n";
+            std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
+            if (temp2->to_str() != "float") {
+               error(file, node->right_node->line, "cannot perform binary operations on a mix of float and non-float types");
+            }
+            right_type = std::static_pointer_cast<NonFuncType>(temp2);
+            asm_stream << "fld %ax\n";
+            asm_stream << "fmod\n";
+            std::string result_addr = alloc_addr(
+               std::make_shared<NonFuncType>(BasicType::FLOAT),
+               symbol_table, true
+            );
+
+            asm_stream << "mov $" << result_addr << ",%ax\n";
+            asm_stream << "fstp %ax\n";
+            return std::make_shared<NonFuncType>(BasicType::FLOAT);
+         }
+         
          case TokenType::EQUAL: {
             asm_stream << "fld %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);

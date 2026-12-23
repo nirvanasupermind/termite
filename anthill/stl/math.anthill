@@ -138,10 +138,6 @@ int isnan(float a) {
 
 
 
-float fmod(float a, float b) {
-    return a - (trunc(a/b)*b);
-}
-
 float pow(float a, float b) {
     if(a < 0.0) {
         if(b != floor(b)) {
@@ -149,7 +145,7 @@ float pow(float a, float b) {
             // so return NAN
             return NAN;
         } else {
-            if(fmod(b, 2.0) == 0.0) {
+            if(b % 2.0 == 0.0) {
                 return pow(-a, b);
             } else {            
                 return -pow(-a, b);

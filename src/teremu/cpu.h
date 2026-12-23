@@ -79,21 +79,22 @@ namespace termite {
         static constexpr int32_t INS_FSUB = 21; // 23
         static constexpr int32_t INS_FMUL = 22; // 24
         static constexpr int32_t INS_FDIV = 23; // 3D
-        static constexpr int32_t INS_FSQRT = 24; // 3C
-        static constexpr int32_t INS_FSIN = 25; // 3B
-        static constexpr int32_t INS_FCOS = 26; // 3A
-        static constexpr int32_t INS_FTAN = 27; // 30
-        static constexpr int32_t INS_FATAN = 28; // 31
-        static constexpr int32_t INS_FEXP = 29; // 32
-        static constexpr int32_t INS_FLOG = 30; // 33
-        static constexpr int32_t INS_FABS = 31; // 34
-        static constexpr int32_t INS_FFLOOR = 32; // 4D
-        static constexpr int32_t INS_FCMP = 33; // 4C
-        static constexpr int32_t INS_FCST = 34; // 4B
-        static constexpr int32_t INS_FILD = 35; // 4A
-        static constexpr int32_t INS_FIST = 36; // 40        
-        static constexpr int32_t INS_FISTP = 37; // 41       
-        static constexpr int32_t INS_FNEG = 38; // 42     
+        static constexpr int32_t INS_FMOD = 24; // 3C
+        static constexpr int32_t INS_FSQRT = 25; // 3B
+        static constexpr int32_t INS_FSIN = 26; // 3A
+        static constexpr int32_t INS_FCOS = 27; // 30
+        static constexpr int32_t INS_FTAN = 28; // 31
+        static constexpr int32_t INS_FATAN = 29; // 32
+        static constexpr int32_t INS_FEXP = 30; // 33
+        static constexpr int32_t INS_FLOG = 31; // 34
+        static constexpr int32_t INS_FABS = 32; // 4D
+        static constexpr int32_t INS_FFLOOR = 33; // 4C
+        static constexpr int32_t INS_FCMP = 34; // 4B
+        static constexpr int32_t INS_FCST = 35; // 4A
+        static constexpr int32_t INS_FILD = 36; // 40
+        static constexpr int32_t INS_FIST = 37; // 41     
+        static constexpr int32_t INS_FISTP = 38; // 42    
+        static constexpr int32_t INS_FNEG = 39; // 43    
 
         void reset(Mem& memory);
         void set_sign_flag(Word& cycles, Mem& memory, const Word& result);

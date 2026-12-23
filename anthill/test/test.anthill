@@ -2,7 +2,7 @@
 #include "anthill/stl/math.anthill"
 
 int main() {
-    putf(fmod(-9.0,2.0));
+    putf(47.0%7.0);
 
     return 0;
 }
