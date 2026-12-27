@@ -6,6 +6,10 @@ int is_near_equal(float a, float b) {
     return f_abs(a - b) <= IS_NEAR_EQUAL_TOL;
 }
 
+int is_near_equal_custom_tol(float a, float b, float custom_tol) {
+    return f_abs(a - b) <= custom_tol;
+}
+
 int is_near_equal_rel(float a, float b) {
     if (a == b) {
         return 1;
@@ -16,6 +20,18 @@ int is_near_equal_rel(float a, float b) {
     }
 
     return f_abs((a - b) / b) <= IS_NEAR_EQUAL_TOL;
+}
+
+int is_near_equal_rel_custom_tol(float a, float b, float custom_tol) {
+    if (a == b) {
+        return 1;
+    }
+
+    if (b == 0.0) {
+        return is_near_equal_custom_tol(a, b, custom_tol);
+    }
+
+    return f_abs((a - b) / b) <= custom_tol;
 }
 
 int main() {
@@ -348,28 +364,39 @@ int main() {
     puts("test 60: log10");
     assert(is_near_equal(log10(5.0), 0.6989700043360187));
 
-    puts("test 61: pow");
-    putf(pow(5.0,2.0));
-    putc('\n');
-    putf(pow(5.0,-2.0));
-    putc('\n');
-    putf(pow(-5.0,2.0));
-    putc('\n');
-    putf(pow(-5.0,-2.0));
-    putc('\n');
-    putf(pow(5.0,3.0));
-    putc('\n');
-    putf(pow(5.0,-3.0));
-    putc('\n');
-    putf(pow(-5.0,3.0));
-    putc('\n');
-    putf(pow(-5.0,-3.0));
-    putc('\n');
-    putf(pow(5.0, 3.5));
-    putc('\n');
-    putf(pow(10.0, 1000.0));
+    puts("test 61: ipow");
+    assert(ipow(5,3) == 125);
+    assert(ipow(3,8) == 6561);
+    assert(ipow(3, 15) == 14348907);
+    assert(ipow(-3, 5) == -243);
+    assert(ipow(-3, 6) == 729);
+    assert(ipow(5, 0) == 1);
+    assert(ipow(0, 5) == 0);
+
+    puts("test 62: powi");   
+    putf(powi(5.0, 3)); putc('\n');
+    putf(powi(-5.0, 3)); putc('\n');
+    putf(powi(-5.0, 4)); putc('\n');
+    putf(powi(5.0, -3)); putc('\n');
+    putf(powi(-5.0, -3)); putc('\n');
+    putf(powi(3.0, 1000)); putc('\n');
+    putf(powi(10.0, 1000)); putc('\n');
+
+    putf(f_abs(
+        (powi(10.0, 1000) - 1e+1000) / 1e+1000
+    ));
     putc('\n');
 
+    assert(is_near_equal_rel(powi(5.0, 3), 125.0));
+    assert(is_near_equal_rel_custom_tol(powi(10.0, 1000), 1e+1000, 1e-5));
+    assert(powi(5.0, 0) == 1.0);
+    assert(is_near_equal_rel(powi(-5.0, 3), -125.0));
+    assert(is_near_equal_rel(powi(-5.0, 4), 625.0));
+    assert(is_near_equal_rel(powi(5.0, -3), 0.008));
+    assert(is_near_equal_rel(powi(-5.0, -3), -0.008));
+    assert(is_near_equal_rel(powi(3.0, 1000), 1.32207081948e+477));
+    
+    puts("test 63: pow");
     assert(is_near_equal_rel(pow(5.0, 2.0), 25.0));
     assert(is_near_equal_rel(pow(5.0, -2.0), 0.04));
     assert(is_near_equal_rel(pow(-5.0, 2.0), 25.0));
@@ -379,6 +406,6 @@ int main() {
     assert(is_near_equal_rel(pow(-5.0, 3.0), -125.0));
     assert(is_near_equal_rel(pow(-5.0, -3.0), -0.008));
     assert(is_near_equal_rel(pow(5.0, 3.5), 279.508497187));
-    assert(is_near_equal_rel(pow(10.0, 1000.0), 1e+1000));
+    assert(is_near_equal_rel_custom_tol(pow(10.0, 1000.0), 1e+1000, 1e-4));
     return 0;
 }

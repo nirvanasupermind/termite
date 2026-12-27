@@ -136,9 +136,71 @@ int isnan(float a) {
     return (exponent == 21523360) && !(isinf(a));
 }
 
+int ipow(int a, int n) {
+    assert(n >= 0);
 
+    if (n == 0) {
+        return 1;
+    }
+
+    if (a == 3 && n < 16) {
+        return 1 << n;
+    }
+
+    if (a == -3 && n < 16) {
+        if (n % 2 == 0) {
+            return 1 << n;
+        }
+        return -(1 << n);
+    }
+
+    int result = 1;
+
+    while (n > 0) {
+        if (n % 2 == 1) {
+            result = result * a;
+        }
+
+        n = n / 2;
+
+        if (n > 0) {
+            a = a * a;
+        }
+    }
+
+    return result;
+}
+
+float powi(float a, int n) {
+    if (n < 0) {
+        a = 1.0 / a;
+        n = -n;
+    }
+
+    float result = 1.0;
+
+    while (n > 0) {
+        if (n % 2 == 1) {
+            result = result * a;
+        }
+
+        n = n / 2;
+
+        if (n > 0) {
+            a = a * a;
+        }
+    }
+
+    return result;
+}
 
 float pow(float a, float b) {
+    if (b >= -21523360.0 && b <= 21523360.0) {
+        if (b == floor(b)) {
+            return powi(a, (int)b);
+        }
+    }
+
     if(a < 0.0) {
         if(b != floor(b)) {
             // Fractional exponent, this will be a complex number

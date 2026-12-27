@@ -211,54 +211,54 @@ namespace termite {
     // }
 
     TerFloat TerFloat::operator*(const TerFloat& other) const {
-    if (is_nan() || other.is_nan()) {
-        return TerFloat::NAN_;
-    }
-
-    if (*this == TerFloat::ZERO || other == TerFloat::ZERO) {
-        if (is_inf() || other.is_inf()) {
+        if (is_nan() || other.is_nan()) {
             return TerFloat::NAN_;
         }
-        return TerFloat::ZERO;
+
+        if (*this == TerFloat::ZERO || other == TerFloat::ZERO) {
+            if (is_inf() || other.is_inf()) {
+                return TerFloat::NAN_;
+            }
+            return TerFloat::ZERO;
+        }
+
+        if (is_inf() || other.is_inf()) {
+            bool neg = (significand < Word::ZERO) ^
+                (other.significand < Word::ZERO);
+
+            return neg ? TerFloat::NEGATIVE_INFINITY
+                : TerFloat::POSITIVE_INFINITY;
+        }
+
+        auto p = significand.mul32(other.significand);
+
+        static const Word LIMIT = Word::from_int32(1594323);
+
+        Word e = exponent + other.exponent;
+
+        bool shift15 =
+            p.second > LIMIT ||
+            (p.second == LIMIT && p.first >= Word::ZERO) ||
+            p.second < -LIMIT ||
+            (p.second == -LIMIT && p.first <= Word::ZERO);
+
+        Word result_significand;
+
+        if (shift15) {
+            result_significand =
+                p.second.shl_int8(1) +
+                p.first.shr_int8(15);
+
+            e = e + Word::ONE;
+        }
+        else {
+            result_significand =
+                p.second.shl_int8(2) +
+                p.first.shr_int8(14);
+        }
+
+        return TerFloat(result_significand, e);
     }
-
-    if (is_inf() || other.is_inf()) {
-        bool neg = (significand < Word::ZERO) ^
-                   (other.significand < Word::ZERO);
-
-        return neg ? TerFloat::NEGATIVE_INFINITY
-                   : TerFloat::POSITIVE_INFINITY;
-    }
-
-    auto p = significand.mul32(other.significand);
-
-    static const Word LIMIT = Word::from_int32(1594323);
-
-    Word e = exponent + other.exponent;
-
-    bool shift15 =
-        p.second > LIMIT ||
-        (p.second == LIMIT && p.first >= Word::ZERO) ||
-        p.second < -LIMIT ||
-        (p.second == -LIMIT && p.first <= Word::ZERO);
-
-    Word result_significand;
-
-    if (shift15) {
-        result_significand =
-            p.second.shl_int8(1) +
-            p.first.shr_int8(15);
-
-        e = e + Word::ONE;
-    }
-    else {
-        result_significand =
-            p.second.shl_int8(2) +
-            p.first.shr_int8(14);
-    }
-
-    return TerFloat(result_significand, e);
-}
 
     void TerFloat::normalize() {
         if (significand == Word::ZERO) {
@@ -417,7 +417,7 @@ namespace termite {
 
     TerFloat TerFloat::operator%(const TerFloat& other) const {
         // return TerFloat::from_double(std::fmod(to_double(), other.to_double()));
-        return operator-(operator/(other).floor()*other);
+        return operator-(operator/(other).floor() * other);
     }
 
     TerFloat TerFloat::rsqrt() const {
@@ -787,21 +787,38 @@ namespace termite {
             return TerFloat(significand, exponent + Word::ONE).log() - TerFloat::from_double(std::log(3.0));
         }
 
-        // *this is now in [1,3)
-        // Taylor series of ln(x) at x=2
 
-        TerFloat xMinusA = operator-(TerFloat::from_double(2.0));
-        TerFloat t0 = TerFloat::from_double(0.6931471805599453);
-        TerFloat t1 = TerFloat::from_double(1.0 / 2.0) * xMinusA; // 1/2(x-2)
-        TerFloat t2 = TerFloat::from_double(-1.0 / 4.0) * xMinusA * t1; // -1/8(x-2)^2
-        TerFloat t3 = TerFloat::from_double(-1.0 / 3.0) * xMinusA * t2; // 1/24(x-2)^3
-        TerFloat t4 = TerFloat::from_double(-3.0 / 8.0) * xMinusA * t3; // -1/64(x-2)^4
-        TerFloat t5 = TerFloat::from_double(-2.0 / 5.0) * xMinusA * t4; // 1/160(x-2)^5
-        TerFloat t6 = TerFloat::from_double(-5.0 / 12.0) * xMinusA * t5; // -1/384(x-2)^6
-        TerFloat t7 = TerFloat::from_double(-3.0 / 7.0) * xMinusA * t6; // 1/896(x-2)^7
-        TerFloat t8 = TerFloat::from_double(-7.0 / 16.0) * xMinusA * t7;// -1/2048(x-2)^8
+        TerFloat u = (operator-(TerFloat::from_double(2.0)))
+            * TerFloat::HALF;
 
-        return t0 + t1 + t2 + t3 + t4 + t5 + t6 + t7 + t8;
+        TerFloat p = TerFloat::from_double(-1.0 / 20.0);
+
+        for (int n = 19; n >= 1; --n) {
+            double coefficient = (n % 2 == 0)
+                ? -1.0 / n
+                : 1.0 / n;
+
+            p = TerFloat::from_double(coefficient) + u * p;
+        }
+
+        return TerFloat::from_double(0.6931471805599453)
+            + u * p;
+
+        // // *this is now in [1,3)
+        // // Taylor series of ln(x) at x=2
+
+        // TerFloat xMinusA = operator-(TerFloat::from_double(2.0));
+        // TerFloat t0 = TerFloat::from_double(0.6931471805599453);
+        // TerFloat t1 = TerFloat::from_double(1.0 / 2.0) * xMinusA; // 1/2(x-2)
+        // TerFloat t2 = TerFloat::from_double(-1.0 / 4.0) * xMinusA * t1; // -1/8(x-2)^2
+        // TerFloat t3 = TerFloat::from_double(-1.0 / 3.0) * xMinusA * t2; // 1/24(x-2)^3
+        // TerFloat t4 = TerFloat::from_double(-3.0 / 8.0) * xMinusA * t3; // -1/64(x-2)^4
+        // TerFloat t5 = TerFloat::from_double(-2.0 / 5.0) * xMinusA * t4; // 1/160(x-2)^5
+        // TerFloat t6 = TerFloat::from_double(-5.0 / 12.0) * xMinusA * t5; // -1/384(x-2)^6
+        // TerFloat t7 = TerFloat::from_double(-3.0 / 7.0) * xMinusA * t6; // 1/896(x-2)^7
+        // TerFloat t8 = TerFloat::from_double(-7.0 / 16.0) * xMinusA * t7;// -1/2048(x-2)^8
+
+        // return t0 + t1 + t2 + t3 + t4 + t5 + t6 + t7 + t8;
     }
 
     TerFloat TerFloat::abs() const {
