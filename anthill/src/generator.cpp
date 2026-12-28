@@ -606,12 +606,12 @@ namespace anthill {
       //    error(file, node->right_node->line, "cannot perform binary operations on a void pointer");
       // }
 
-      std::cerr << "Operator: " << node->op_tok.val
-         << "\nActual token type: "
-         << static_cast<int>(node->op_tok.type)
-         << "\nExpected spaceship type: "
-         << static_cast<int>(TokenType::SPACESHIP)
-         << "\n";
+      // std::cerr << "Operator: " << node->op_tok.val
+      //    << "\nActual token type: "
+      //    << static_cast<int>(node->op_tok.type)
+      //    << "\nExpected spaceship type: "
+      //    << static_cast<int>(TokenType::SPACESHIP)
+      //    << "\n";
 
       if (left_type->to_str() == "float") {
          switch (node->op_tok.type) {

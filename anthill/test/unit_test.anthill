@@ -373,20 +373,7 @@ int main() {
     assert(ipow(5, 0) == 1);
     assert(ipow(0, 5) == 0);
 
-    puts("test 62: powi");   
-    putf(powi(5.0, 3)); putc('\n');
-    putf(powi(-5.0, 3)); putc('\n');
-    putf(powi(-5.0, 4)); putc('\n');
-    putf(powi(5.0, -3)); putc('\n');
-    putf(powi(-5.0, -3)); putc('\n');
-    putf(powi(3.0, 1000)); putc('\n');
-    putf(powi(10.0, 1000)); putc('\n');
-
-    putf(f_abs(
-        (powi(10.0, 1000) - 1e+1000) / 1e+1000
-    ));
-    putc('\n');
-
+    puts("test 62: powi");
     assert(is_near_equal_rel(powi(5.0, 3), 125.0));
     assert(is_near_equal_rel_custom_tol(powi(10.0, 1000), 1e+1000, 1e-5));
     assert(powi(5.0, 0) == 1.0);
@@ -407,5 +394,27 @@ int main() {
     assert(is_near_equal_rel(pow(-5.0, -3.0), -0.008));
     assert(is_near_equal_rel(pow(5.0, 3.5), 279.508497187));
     assert(is_near_equal_rel_custom_tol(pow(10.0, 1000.0), 1e+1000, 1e-4));
+
+    puts("test 64: variables");
+    int my_int = 3;
+    int my_reassigned_int = 3;
+    my_reassigned_int = -5;
+    float my_float = 6.0;
+    float my_float2 = 6.5;
+    char my_char = 'H';
+    char* my_str = "Hello";
+
+    puti((int)'H');
+    putc('\n');
+    puti((int)my_char);
+    putc('\n');
+    assert(my_int == 3);
+    assert(my_reassigned_int == -5);
+    assert(my_float == 6.0);
+    assert(my_float2 == 6.5);
+    assert(my_char == 'H');
+    assert(*my_str == 'H');
+    assert(*(my_str + 1) == 'e');
+
     return 0;
 }
