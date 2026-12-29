@@ -1,5 +1,5 @@
-#include "anthill/stl/assert.anthill"
 #include "anthill/stl/math.anthill"
+
 #define IS_NEAR_EQUAL_TOL 1e-6
 
 int is_near_equal(float a, float b) {

@@ -1,8 +1,8 @@
-#include "anthill/stl/stdio.anthill"
 #include "anthill/stl/math.anthill"
 
 int main() {
-    putf(47.0%7.0);
+    char x = 'A';
+    puti((int)x);
 
     return 0;
 }

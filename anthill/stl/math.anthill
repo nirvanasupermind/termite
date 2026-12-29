@@ -1,3 +1,5 @@
+#include "anthill/stl/assert.anthill"
+
 #define M_PI (3.141592653589793)
 #define M_E (2.718281828459045)
 #define M_PI_2 (1.5707963267948966)
