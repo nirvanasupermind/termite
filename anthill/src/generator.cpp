@@ -23,22 +23,34 @@ namespace anthill {
       return label_id++;
    }
 
-   void Generator::set_var(const std::shared_ptr<StaticType>& var_type, const std::string& addr) {
-      // if (var_type->to_str() == "char") {
-      //    std::string inc_addr = std::to_string(std::stoi(addr) + 1);
-      //    if (addr.find('(') != std::string::npos) {
-      //       std::string disp = addr.substr(0, addr.find('('));
-      //       std::string reg = addr.substr(addr.find('(') + 1, addr.find(')') - addr.find('(') - 1);
-      //       inc_addr = std::to_string(std::stoi(disp) + 1) + "(" + reg + ")";
-      //    }
-      //    asm_stream << "push " + inc_addr + "\n";
-      //    asm_stream << "mov %ax," + addr + "\n";
-      //    asm_stream << "pop " + inc_addr + "\n";
-      // }
-      // else {
-      asm_stream << "mov %ax," + addr + "\n";
-      // }
+   void Generator::set_var(
+      const std::shared_ptr<StaticType>& var_type,
+      const std::string& addr
+   ) {
+      if (var_type->to_str() == "char") {
+         asm_stream << "stt " << addr << "\n";
+      }
+      else {
+         asm_stream << "mov %ax," << addr << "\n";
+      }
    }
+
+   // void Generator::set_var(const std::shared_ptr<StaticType>& var_type, const std::string& addr) {
+   //    // if (var_type->to_str() == "char") {
+   //    //    std::string inc_addr = std::to_string(std::stoi(addr) + 1);
+   //    //    if (addr.find('(') != std::string::npos) {
+   //    //       std::string disp = addr.substr(0, addr.find('('));
+   //    //       std::string reg = addr.substr(addr.find('(') + 1, addr.find(')') - addr.find('(') - 1);
+   //    //       inc_addr = std::to_string(std::stoi(disp) + 1) + "(" + reg + ")";
+   //    //    }
+   //    //    asm_stream << "push " + inc_addr + "\n";
+   //    //    asm_stream << "mov %ax," + addr + "\n";
+   //    //    asm_stream << "pop " + inc_addr + "\n";
+   //    // }
+   //    // else {
+   //    asm_stream << "mov %ax," + addr + "\n";
+   //    // }
+   // }
 
    std::string Generator::alloc_addr(const std::shared_ptr<NonFuncType>& type, const std::shared_ptr<SymbolTable>& symbol_table, bool always_global) {
       std::string result = std::to_string(addr_counter);
@@ -386,17 +398,44 @@ namespace anthill {
       //    return  std::make_shared<NonFuncType>(NonFuncType(BasicType::CHAR, 1));
       // }
 
-   std::shared_ptr<StaticType> Generator::visit_ident_node(const std::shared_ptr<IdentNode>& node, const std::shared_ptr<SymbolTable>& symbol_table, bool no_gen) {
+   std::shared_ptr<StaticType> Generator::visit_ident_node(
+      const std::shared_ptr<IdentNode>& node,
+      const std::shared_ptr<SymbolTable>& symbol_table,
+      bool no_gen
+   ) {
       try {
+         auto type = symbol_table->get_type(node->tok.val);
+
          if (!no_gen) {
-            asm_stream << "mov " << symbol_table->get_addr(node->tok.val) << ",%ax\n";
+            std::string addr =
+               symbol_table->get_addr(node->tok.val);
+
+            if (type->to_str() == "char") {
+               asm_stream << "ldt " << addr << "\n";
+            }
+            else {
+               asm_stream << "mov " << addr << ",%ax\n";
+            }
          }
-         return symbol_table->get_type(node->tok.val);
+
+         return type;
       }
       catch (const std::string& e) {
          error(file, node->line, e);
       }
    }
+
+   // std::shared_ptr<StaticType> Generator::visit_ident_node(const std::shared_ptr<IdentNode>& node, const std::shared_ptr<SymbolTable>& symbol_table, bool no_gen) {
+//    try {
+//       if (!no_gen) {
+//          asm_stream << "mov " << symbol_table->get_addr(node->tok.val) << ",%ax\n";
+//       }
+//       return symbol_table->get_type(node->tok.val);
+//    }
+//    catch (const std::string& e) {
+//       error(file, node->line, e);
+//    }
+// }
 
    std::shared_ptr<StaticType> Generator::visit_cast_node(const std::shared_ptr<CastNode>& node, const std::shared_ptr<SymbolTable>& symbol_table) {
       if (node->type->to_str() == "void") {
@@ -484,22 +523,22 @@ namespace anthill {
    std::shared_ptr<StaticType> Generator::visit_postfix_node(const std::shared_ptr<PostfixNode>& node, const std::shared_ptr<SymbolTable>& symbol_table) {
       std::shared_ptr<StaticType> node_type = visit(node->node, symbol_table);
 
-      // if (node_type->to_str() == "void") {
-      //    error(file, node->node->line, "cannot perform postfix unary operations on a value of type void");
-      // }
+      if (node_type->to_str() == "void") {
+         error(file, node->node->line, "cannot perform postfix unary operations on a value of type void");
+      }
 
 
-      // switch (node->op_tok.type) {
-      //    case TokenType::INCR: {
-      //       std::shared_ptr<StaticType> node_type =  visit(node->node, symbol_table, true);
-      //       if (node->node->get_type() == NodeType::PREFIX) {
-      //          visit(std::static_pointer_cast<PrefixNode>(node->node)->node, symbol_table);
+      switch (node->op_tok.type) {
+         case TokenType::INCR: {
+            std::shared_ptr<StaticType> node_type =  visit(node->node, symbol_table, true);
+            if (node->node->get_type() == NodeType::PREFIX) {
+               visit(std::static_pointer_cast<PrefixNode>(node->node)->node, symbol_table);
 
-      //       }
+            }
 
-      //       break;
-      //    }
-      //    }
+            break;
+         }
+         }
 
       return node_type;
    }
@@ -705,7 +744,7 @@ namespace anthill {
             asm_stream << "fstp %ax\n";
             return std::make_shared<NonFuncType>(BasicType::FLOAT);
          }
-         
+
          case TokenType::EQUAL: {
             asm_stream << "fld %ax\n";
             std::shared_ptr<StaticType> temp2 = visit(node->right_node, symbol_table);
