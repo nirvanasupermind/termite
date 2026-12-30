@@ -416,5 +416,74 @@ int main() {
     assert(*my_str == 'H');
     assert(*(my_str + 1) == 'e');
 
+puts("test 65: integer to char casting");
+assert((int)((char)86438) == 1145);
+assert((int)((char)(-86438)) == -1145);
+assert((int)((char)6561) == 0);
+assert((int)((char)3280) == 3280);
+assert((int)((char)3281) == -3280);
+
+puts("test 66: unary operators");
+assert(-(-22) == 22);
+assert(+67 == 67);
+int unary_x = -93;
+assert(-unary_x == 93);
+assert(unary_x == -93);
+
+puts("test 67: ternary shifts");
+assert((23 << 1) == 69);
+assert((23 << 2) == 207);
+assert((69 >> 1) == 23);
+assert((-69 >> 1) == -23);
+
+puts("test 68: pointer dereferencing");
+int ptr_x = 14;
+int* ptr = &ptr_x;
+assert(*ptr == 14);
+assert(*&ptr_x == 14);
+*ptr = 27;
+assert(ptr_x == 27);
+
+puts("test 69: variable reassignment");
+int assign_x = 553473;
+assign_x = -470476;
+assert(assign_x == -470476);
+
+puts("test 70: block scope");
+int block_x = -498225;
+{
+    int block_x = -929425;
+    assert(block_x == -929425);
+}
+assert(block_x == -498225);
+
+puts("test 71: conditional execution");
+int if_x = 10;
+if (1 == 2) {
+    if_x = 20;
+}
+assert(if_x == 10);
+
+if (1 == 1) {
+    if_x = 30;
+} else {
+    if_x = 40;
+}
+assert(if_x == 30);
+
+puts("test 72: while loop");
+int while_x = 1;
+while (while_x < 100) {
+    while_x = while_x * 2;
+}
+assert(while_x == 128);
+
+puts("test 73: for loop");
+int sum = 0;
+for (int i = 0; i < 100; i = i + 1) {
+    sum = sum + i;
+}
+assert(sum == 4950);
+
     return 0;
 }
